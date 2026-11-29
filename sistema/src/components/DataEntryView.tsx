@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { CheckCircle2, PlusCircle, UserCheck, Zap } from "lucide-react";
+import { CheckCircle2, PlusCircle, Zap } from "lucide-react";
 import type { AuditEntry, CsvRow, ProjectDatabase, TableName } from "../types/project";
 
 interface Props {
@@ -7,7 +7,6 @@ interface Props {
   statusDate: string;
   operador: string;
   auditLogs: AuditEntry[];
-  onChangeOperador: (name: string) => void;
   onUpdateDb: (nextDb: ProjectDatabase, log?: AuditEntry) => void;
 }
 
@@ -34,7 +33,6 @@ export const DataEntryView: React.FC<Props> = ({
   statusDate,
   operador,
   auditLogs,
-  onChangeOperador,
   onUpdateDb,
 }) => {
   const [formTab, setFormTab] = useState<
@@ -397,49 +395,12 @@ export const DataEntryView: React.FC<Props> = ({
 
   return (
     <div className="space-y-6">
-      {/* Identificação do Responsável pelo Lançamento */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-[260px] flex-1">
-            <div className="mb-2 flex items-center gap-2 text-sm font-bold text-white">
-              <UserCheck className="h-4 w-4 text-sky-400" />
-              Quem está realizando o lançamento?
-            </div>
-            <Field label="Nome do responsável">
-              <input
-                value={operador}
-                onChange={(e) => onChangeOperador(e.target.value)}
-                placeholder="Digite seu nome completo"
-                className={INPUT_CLS}
-              />
-            </Field>
-          </div>
-          <div>
-            <span className="mb-1.5 block text-[11px] font-medium text-slate-400">Seleção rápida</span>
-            <div className="flex flex-wrap gap-2">
-              {["Matheus França", "Lucas Sampaio", "Beatriz Silva", "Julia Rodrigues"].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => onChangeOperador(n)}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                    operador === n ? "bg-sky-500 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"
-                  }`}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
+      {feedbackMsg && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/30 px-4 py-3 text-xs font-medium text-emerald-300">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{feedbackMsg}</span>
         </div>
-
-        {feedbackMsg && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/30 px-3.5 py-2.5 text-xs font-medium text-emerald-300">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{feedbackMsg}</span>
-          </div>
-        )}
-      </div>
+      )}
 
       {/* Formulários de Lançamento com Rótulos Claros */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">

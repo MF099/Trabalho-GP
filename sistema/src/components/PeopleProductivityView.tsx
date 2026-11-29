@@ -19,6 +19,8 @@ export const PeopleProductivityView: React.FC<Props> = ({ db, statusDate, foreca
   const personObj = res.people.find((p) => p.id === selectedPerson) ?? res.people[0];
   const mesesPessoa = personObj?.meses ?? [];
   const lig = useLigacaoGrafico(mesesPessoa, "mes");
+  const totalHorasNormais = res.people.reduce((a, p) => a + p.horasNormais, 0);
+  const totalHorasExtras = res.people.reduce((a, p) => a + p.horasExtras, 0);
 
   return (
     <div className="space-y-6">
@@ -35,9 +37,11 @@ export const PeopleProductivityView: React.FC<Props> = ({ db, statusDate, foreca
           <div className="mt-1 text-xs text-slate-400">Até o término previsto</div>
         </div>
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-          <div className="text-xs text-slate-400">Diagnóstico dos fornecedores</div>
-          <div className="mt-1 text-base font-bold text-rose-300">Falta rendimento, não gente</div>
-          <div className="mt-1 text-xs text-slate-400">Equipes completas, mas produzindo abaixo do previsto</div>
+          <div className="text-xs text-slate-400">Horas apontadas acumuladas</div>
+          <div className="mt-1 text-2xl font-bold text-sky-300">{fmtNum(totalHorasNormais + totalHorasExtras, 1)} h</div>
+          <div className="mt-1 text-xs text-slate-400">
+            {fmtNum(totalHorasNormais, 1)} h normais · {fmtNum(totalHorasExtras, 1)} h extras
+          </div>
         </div>
       </div>
 
@@ -102,7 +106,7 @@ export const PeopleProductivityView: React.FC<Props> = ({ db, statusDate, foreca
       {/* Produtividade Fornecedores (41 & 42) */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
         <h3 className="text-sm font-semibold text-white">Produtividade dos fornecedores</h3>
-        <p className="text-xs text-slate-400">IP abaixo de 0,85 significa que a equipe rende menos que o previsto.</p>
+        <p className="text-xs text-slate-400">Índices objetivos de produtividade (IP) e efetivo (IE) por atividade mensurável.</p>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
@@ -115,7 +119,6 @@ export const PeopleProductivityView: React.FC<Props> = ({ db, statusDate, foreca
                 <th className="py-2 text-right">IP</th>
                 <th className="py-2 text-right">Efet. Plan → Real</th>
                 <th className="py-2 text-right">IE</th>
-                <th className="py-2">Diagnóstico</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
@@ -131,7 +134,6 @@ export const PeopleProductivityView: React.FC<Props> = ({ db, statusDate, foreca
                   </td>
                   <td className="py-2 text-right font-mono">{s.eqPlan} → {fmtNum(s.efetivoMedio, 1)}</td>
                   <td className="py-2 text-right font-mono">{fmtNum(s.ie, 2)}</td>
-                  <td className="py-2 text-amber-300">{s.diagnostico}</td>
                 </tr>
               ))}
             </tbody>

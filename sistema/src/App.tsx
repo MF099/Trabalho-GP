@@ -6,10 +6,12 @@ import {
   GitBranch,
   Kanban,
   LayoutDashboard,
+  LogIn,
   Menu,
   Settings,
   ShieldAlert,
   Smartphone,
+  UserCircle2,
   Users,
   X,
 } from "lucide-react";
@@ -42,6 +44,7 @@ import { AiAssistantFloating } from "./components/AiAssistantView";
 
 const STORAGE_KEY = "mare-seguros-war-room-db-v1";
 const LOG_KEY = "mare-seguros-war-room-logs-v1";
+const USER_KEY = "mare-seguros-war-room-user-v1";
 
 /** Base da data de status oficial: histórico até 30/10 + boletins B1–B9 da quinzena (até 13/11). */
 function buildBase1311(): ProjectDatabase {
@@ -71,7 +74,17 @@ export function App() {
   });
 
   const [statusDate, setStatusDate] = useState<string>("2026-11-13");
-  const [operador, setOperador] = useState<string>("Matheus França");
+  const [operador, setOperador] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem(USER_KEY);
+      if (saved && saved.trim()) return saved.trim();
+    } catch {
+      // ignore
+    }
+    return "Matheus França";
+  });
+  const [loginOpen, setLoginOpen] = useState<boolean>(false);
+  const [loginDraft, setLoginDraft] = useState<string>("");
   const [activeTab, setActiveTab] = useState<string>("dashboard");
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>(() => {
@@ -99,6 +112,23 @@ export function App() {
       // ignore
     }
   }, [auditLogs]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(USER_KEY, operador);
+    } catch {
+      // ignore
+    }
+  }, [operador]);
+
+  const handleLoginSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = loginDraft.trim();
+    if (!cleaned) return;
+    setOperador(cleaned);
+    setLoginDraft("");
+    setLoginOpen(false);
+  };
 
   useEffect(() => {
     // Primeira visita: usa o snapshot da nuvem se ele já tiver a quinzena completa (≥ 134 itens no backlog),
@@ -295,8 +325,24 @@ export function App() {
           })}
         </nav>
 
-        {/* Sidebar Footer — Configurações */}
-        <div className="border-t border-[#1e2b3a] p-3">
+        {/* Sidebar Footer — Conta / Login + Configurações */}
+        <div className="space-y-1.5 border-t border-[#1e2b3a] p-3">
+          <button
+            type="button"
+            onClick={() => {
+              setLoginDraft(operador);
+              setLoginOpen(true);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl border border-[#1e2b3a] bg-[#0a1017] px-3 py-2 text-left transition hover:border-sky-500/40"
+          >
+            <UserCircle2 className="h-5 w-5 shrink-0 text-[#2dd4bf]" />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-xs font-semibold text-white">{operador}</div>
+              <div className="text-[10px] text-slate-400">Trocar usuário / Login</div>
+            </div>
+            <LogIn className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+          </button>
+
           <button
             onClick={() => handleSelectTab("settings")}
             aria-current={activeTab === "settings" ? "page" : undefined}
@@ -381,7 +427,6 @@ export function App() {
             statusDate={statusDate}
             operador={operador}
             auditLogs={auditLogs}
-            onChangeOperador={setOperador}
             onUpdateDb={handleUpdateDb}
           />
         )}
@@ -431,6 +476,56 @@ export function App() {
         {activeTab === "mockups" && <ProductMockupsView db={db} statusDate={statusDate} />}
         </main>
       </div>
+
+      {/* Modal de Login / Troca de Usuário */}
+      {loginOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+          <form
+            onSubmit={handleLoginSubmit}
+            className="w-full max-w-sm rounded-2xl border border-slate-700 bg-[#0e1620] p-6 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold text-white">Identificação do Usuário</h2>
+              <button
+                type="button"
+                onClick={() => setLoginOpen(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-800"
+                aria-label="Fechar"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-slate-400">
+              Informe seu nome para entrar. Todos os lançamentos e movimentações ficarão registrados na sua conta.
+            </p>
+            <div className="mt-4">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">Seu nome</label>
+              <input
+                autoFocus
+                value={loginDraft}
+                onChange={(e) => setLoginDraft(e.target.value)}
+                placeholder="Digite seu nome completo"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+              />
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setLoginOpen(false)}
+                className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-700"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white hover:bg-sky-400"
+              >
+                Entrar
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Assistente de IA flutuante: disponível em todas as telas */}
       <AiAssistantFloating

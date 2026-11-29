@@ -33,6 +33,7 @@ export const AgileBoardView: React.FC<Props> = ({ db, statusDate, agile, onMoveC
     closedOrActiveSprints[closedOrActiveSprints.length - 1]?.id_sprint ?? "S14"
   );
   const [releaseFilter, setReleaseFilter] = useState<string>("ALL");
+  const [viewMode, setViewMode] = useState<"KANBAN" | "METRICAS">("KANBAN");
 
   const sprintObj = db["15_sprints"].find((s) => s.id_sprint === selectedSprint);
   const itemsInSprint = db["20_sprint_itens"].filter((si) => si.id_sprint === selectedSprint);
@@ -82,7 +83,119 @@ export const AgileBoardView: React.FC<Props> = ({ db, statusDate, agile, onMoveC
   const ligVel = useLigacaoGrafico(agile.velocidadesSprints, "id");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* Seletor de visualização: Quadro Kanban (padrão estilo Trello) | Métricas & Burndown */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-xl border border-slate-800 bg-slate-900/80 p-1">
+          <button
+            type="button"
+            onClick={() => setViewMode("KANBAN")}
+            className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
+              viewMode === "KANBAN" ? "bg-sky-500 text-white" : "text-slate-300 hover:text-white"
+            }`}
+          >
+            Quadro Kanban
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("METRICAS")}
+            className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
+              viewMode === "METRICAS" ? "bg-sky-500 text-white" : "text-slate-300 hover:text-white"
+            }`}
+          >
+            Métricas & Burndown
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 text-xs text-slate-400">
+          <span>Sprint:</span>
+          <select
+            value={selectedSprint}
+            onChange={(e) => setSelectedSprint(e.target.value)}
+            className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+          >
+            {closedOrActiveSprints.map((s) => (
+              <option key={s.id_sprint} value={s.id_sprint}>
+                {s.id_sprint} ({fmtDateBR(s.data_inicio).slice(0, 5)}–{fmtDateBR(s.data_fim).slice(0, 5)})
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {viewMode === "KANBAN" && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-semibold text-white">
+                Quadro da {releaseFilter === "ALL" ? `sprint ${selectedSprint}` : `release ${releaseFilter}`}
+              </h3>
+              <p className="text-xs text-slate-400">Altere o status no cartão para mover o item entre colunas.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {["ALL", "R1", "R2", "R3"].map((r) => (
+                <button
+                  key={r}
+                  onClick={() => setReleaseFilter(r)}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
+                    releaseFilter === r ? "bg-sky-500 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                  }`}
+                >
+                  {r === "ALL" ? `Sprint ${selectedSprint}` : `Release ${r}`}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
+            {COLUMNS.map((col) => {
+              const colItems = kanbanItems.filter((b) => b.status === col);
+              return (
+                <div key={col} className="flex flex-col rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
+                  <div className="mb-2.5 flex items-center justify-between border-b border-slate-800 pb-2 text-xs font-semibold text-slate-300">
+                    <span>{col.replace("_", " ")}</span>
+                    <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px]">
+                      {colItems.length}
+                    </span>
+                  </div>
+                  <div className="max-h-[60vh] space-y-2.5 overflow-y-auto pr-1">
+                    {colItems.map((item) => (
+                      <div key={item.id_item} className="rounded-xl border border-slate-800 bg-slate-900 p-2.5 text-xs">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="font-mono font-bold text-sky-300">{item.id_item}</span>
+                          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
+                            {item.pontos} pt
+                          </span>
+                        </div>
+                        <p className="mt-1.5 line-clamp-2 text-[11px] text-slate-200">{item.titulo}</p>
+                        <div className="mt-2 flex items-center justify-between gap-1 text-[10px] text-slate-400">
+                          <span>{item.origem === "PEDIDO_DIRETO" ? "⚠ DIRETO" : item.tipo_item}</span>
+                          <select
+                            value={item.status}
+                            onChange={(e) => onMoveCard(item.id_item, e.target.value)}
+                            className="rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-[10px] text-slate-200"
+                          >
+                            {COLUMNS.map((c) => (
+                              <option key={c} value={c}>
+                                {c}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    ))}
+                    {colItems.length === 0 && (
+                      <div className="py-6 text-center text-[11px] text-slate-600">Sem cartões</div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {viewMode === "METRICAS" && (
+      <div className="space-y-6">
       {/* KPIs Ágeis + DORA */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
@@ -103,7 +216,7 @@ export const AgileBoardView: React.FC<Props> = ({ db, statusDate, agile, onMoveC
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
           <div className="text-xs text-slate-400">Impedimentos abertos</div>
           <div className="mt-1 text-xl font-bold text-white">{openImps.length}</div>
-          <div className="mt-1 text-xs text-slate-400">Bloqueios que travam a equipe</div>
+          <div className="mt-1 text-xs text-slate-400">Bloqueios ativos na sprint</div>
         </div>
       </div>
 
@@ -131,20 +244,9 @@ export const AgileBoardView: React.FC<Props> = ({ db, statusDate, agile, onMoveC
         <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-white">Burndown da sprint</h3>
+              <h3 className="text-sm font-semibold text-white">Burndown da sprint ({selectedSprint})</h3>
               <p className="text-xs text-slate-400">Pontos que faltam a cada dia ({totalSprintPts} no total)</p>
             </div>
-            <select
-              value={selectedSprint}
-              onChange={(e) => setSelectedSprint(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white"
-            >
-              {closedOrActiveSprints.map((s) => (
-                <option key={s.id_sprint} value={s.id_sprint}>
-                  {s.id_sprint} ({fmtDateBR(s.data_inicio).slice(0, 5)}–{fmtDateBR(s.data_fim).slice(0, 5)})
-                </option>
-              ))}
-            </select>
           </div>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -216,76 +318,6 @@ export const AgileBoardView: React.FC<Props> = ({ db, statusDate, agile, onMoveC
         </div>
       </div>
 
-      {/* Quadro Kanban Interativo */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-sm font-semibold text-white">
-              Quadro da {releaseFilter === "ALL" ? `sprint ${selectedSprint}` : `release ${releaseFilter}`}
-            </h3>
-            <p className="text-xs text-slate-400">Mude o status no cartão para mover o item.</p>
-          </div>
-          <div className="flex gap-2">
-            {["ALL", "R1", "R2", "R3"].map((r) => (
-              <button
-                key={r}
-                onClick={() => setReleaseFilter(r)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
-                  releaseFilter === r ? "bg-indigo-500 text-white" : "bg-slate-800 text-slate-300"
-                }`}
-              >
-                {r === "ALL" ? `Sprint ${selectedSprint}` : `Release ${r}`}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
-          {COLUMNS.map((col) => {
-            const colItems = kanbanItems.filter((b) => b.status === col);
-            return (
-              <div key={col} className="flex flex-col rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
-                <div className="mb-2 flex items-center justify-between border-b border-slate-800 pb-1.5 text-xs font-semibold text-slate-300">
-                  <span>{col.replace("_", " ")}</span>
-                  <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px]">
-                    {colItems.length}
-                  </span>
-                </div>
-                <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
-                  {colItems.map((item) => (
-                    <div key={item.id_item} className="rounded-lg border border-slate-800 bg-slate-900 p-2 text-xs">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="font-mono font-bold text-indigo-300">{item.id_item}</span>
-                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
-                          {item.pontos} pt
-                        </span>
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-[11px] text-slate-200">{item.titulo}</p>
-                      <div className="mt-1.5 flex items-center justify-between gap-1 text-[10px] text-slate-400">
-                        <span>{item.origem === "PEDIDO_DIRETO" ? "⚠ DIRETO" : item.tipo_item}</span>
-                        <select
-                          value={item.status}
-                          onChange={(e) => onMoveCard(item.id_item, e.target.value)}
-                          className="rounded border border-slate-700 bg-slate-950 px-1 py-0.5 text-[10px] text-slate-200"
-                        >
-                          {COLUMNS.map((c) => (
-                            <option key={c} value={c}>
-                              {c}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  ))}
-                  {colItems.length === 0 && (
-                    <div className="py-4 text-center text-[11px] text-slate-600">Sem cartões</div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Defeitos recentes e Pulso da equipe */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
@@ -307,10 +339,7 @@ export const AgileBoardView: React.FC<Props> = ({ db, statusDate, agile, onMoveC
           <h3 className="mb-2 text-sm font-semibold text-white">
             Defeitos por Ambiente ({db["24_defeitos"].length} registrados)
           </h3>
-          <p className="mb-2 text-xs text-rose-300">
-            Alerta: o pedido direto MS-222 originou {db["24_defeitos"].filter((d) => d.id_item_origem === "MS-222").length} defeitos!
-          </p>
-          <div className="max-h-40 overflow-y-auto">
+          <div className="max-h-48 overflow-y-auto">
             <table className="w-full text-left text-xs">
               <thead className="text-slate-400">
                 <tr className="border-b border-slate-800">
@@ -336,6 +365,8 @@ export const AgileBoardView: React.FC<Props> = ({ db, statusDate, agile, onMoveC
           </div>
         </div>
       </div>
+      </div>
+      )}
     </div>
   );
 };

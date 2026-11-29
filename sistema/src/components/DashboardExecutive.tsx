@@ -1,7 +1,9 @@
 import React from "react";
 import {
+  Activity,
   AlertTriangle,
   ArrowUpRight,
+  Bug,
   FileSpreadsheet,
   GitBranch,
   Smartphone,
@@ -11,6 +13,7 @@ import {
   Compass,
   ShieldAlert,
   TrendingDown,
+  Users,
 } from "lucide-react";
 import {
   computeControlChecks,
@@ -122,64 +125,23 @@ export const DashboardExecutive: React.FC<Props> = ({
     return Math.abs(c.obtido - target) < 0.05;
   }).length;
 
-  const achados = [
-    {
-      id: "A1",
-      titulo: `Projeto termina ${network.atrasoContratualDu} dias úteis depois do contrato`,
-      evidencia: `Término previsto em ${fmtDateBR(network.forecastEndDate)} vs contratual 22/01/2027. Caminho crítico: ${network.criticalPathForecast.join(" → ")}.`,
-      causa: releaseCritica
-        ? `As duas trilhas se encontram no caminho crítico: a ${releaseCritica.release} (frente ágil, prevista para ${releaseCritica.data}) segura a cadeia preditiva — ${releaseCritica.libera} — até o encerramento. A velocidade média de ${fmtNum(agile.velocidadeMedia, 1)} pts/sprint (meta 17,3) é a origem do atraso.`
-        : `Velocidade ágil média de ${fmtNum(agile.velocidadeMedia, 1)} pts/sprint (meta LB: 17,3) e atrasos na cadeia preditiva até o encerramento.`,
-      impacto: `${fmtBRL0(network.atrasoContratualDu * 5400)} de custo de atraso`,
-      acao: "Comitê decidir o cenário de recuperação (ver Cenários).",
-      dono: "P01 Helena (GP) / PI01 Diretora de Operações",
-    },
-    {
-      id: "A2",
-      titulo: `Custo final previsto ${fmtNum(desvioPct, 1)}% acima do orçamento`,
-      evidencia: `ENT = ${fmtBRL0(evm.entTotal)} contra ONT = ${fmtBRL0(evm.ontTotal)} (IDC = ${fmtNum(evm.idcTotal, 2)}, CR = ${fmtBRL0(evm.crTotal)}, VA = ${fmtBRL0(evm.vaTotal)}).`,
-      causa: "Retrabalho com o fornecedor de IA (F04 VisionAI), horas extras e queda de velocidade.",
-      impacto: `+${fmtBRL0(desvioCusto)} sobre o orçamento aprovado`,
-      acao: "Congelar escopo não aprovado e revisar contratos por tempo e material.",
-      dono: "P01 Helena / PI03 Diretor Financeiro",
-    },
-    {
-      id: "A3",
-      titulo: `${governance.pedidosDiretos.length} pedidos entraram sem controle de mudança`,
-      evidencia: `${governance.pedidosDiretos.length} itens (${ptsPedidosDiretos} pontos) entraram como PEDIDO_DIRETO do Diretor Comercial (PI02) sem SM; o item MS-222 gerou ${governance.bugsDePedidosDiretos.filter((b) => b.id_item_origem === "MS-222").length} defeitos.`,
-      causa: "PO e gerente anterior aceitaram demandas diretas sem solicitação de mudança.",
-      impacto: `~${fmtBRL0(ptsPedidosDiretos * agile.custoRealPorPonto)} de esforço desviado`,
-      acao: "Bloquear entradas fora de SM e realinhar o Diretor Comercial.",
-      dono: "P11 Sílvia (PO) / PI01 Patrocinadora",
-    },
-    {
-      id: "A4",
-      titulo: `${violacoesAlcada} mudanças aprovadas sem a alçada correta`,
-      evidencia: `${mudancasForaAlcada.map((m) => m.id_mudanca).join(", ")} aprovadas pelo GERENTE alterando escopo ou acima dos limites (R$ 15 mil / 5 du).`,
-      causa: "Não há bloqueio entre registrar a mudança e aprová-la conforme a tabela 05.",
-      impacto: "R$ 63.600 em mudanças sem aprovação válida",
-      acao: "Levar as mudanças ao Comitê e vincular aprovação à alçada.",
-      dono: "P01 Helena / Comitê Diretor",
-    },
-    {
-      id: "A5",
-      titulo: "Fornecedor de IA (F04 VisionAI) concentra falhas",
-      evidencia: "6 reprovações em inspeções de A11/A12 e 2 ocorrências (OC-003 reajuste R$ 38,5 mil; OC-005 acurácia <85% R$ 66,8 mil e +16 du).",
-      causa: "Contrato por tempo e material sem exigência mínima de acurácia.",
-      impacto: "R$ 105.300 em ocorrências + R$ 37 mil em retrabalho",
-      acao: "Não contratar F04 no monitoramento 24h (preferir F11 Vértice).",
-      dono: "P04 Ramon / Compras",
-    },
-    {
-      id: "A6",
-      titulo: "Gargalo é rendimento da equipe, não falta de gente",
-      evidencia: "P09 ocioso de jun a set e com 204 h (64 h extras) em out/26. A11 e A20 com IP < 0,70 e IE ~0,90 (tab. 41/42).",
-      causa: "Baixo rendimento técnico e trabalho concentrado no fim.",
-      impacto: "Horas extras (+50% de custo) e prazo restante maior",
-      acao: "Nivelar a alocação e atacar a causa técnica antes de contratar.",
-      dono: "P02 Heitor (PMO) / P09 Heitor",
-    },
-  ];
+  const lastFunil = db["37_funil_piloto_semanal"][db["37_funil_piloto_semanal"].length - 1];
+  const lastPulso = db["35_pulso_equipe"][db["35_pulso_equipe"].length - 1];
+  const folhaMensal = db["39_cargos_salarios"].reduce((acc, r) => {
+    const rem = Number(r.remuneracao_mensal_rs || 0);
+    const encRaw = Number(r.encargos_pct || 0);
+    const enc = encRaw > 1 ? encRaw / 100 : encRaw;
+    const ben = Number(r.beneficios_mensais_rs || 0);
+    return acc + rem * (1 + enc) + ben;
+  }, 0);
+  const totalHoras = db["18_apontamento_horas"].reduce(
+    (acc, h) => acc + Number(h.horas_normais || 0) + Number(h.horas_extras || 0),
+    0
+  );
+  const totalDefeitos = db["24_defeitos"].length;
+  const openImpsCount = db["22_impedimentos"].filter((i) => !i.data_fechamento).length;
+
+  void releaseCritica;
 
   return (
     <div className="space-y-6">
@@ -328,91 +290,150 @@ export const DashboardExecutive: React.FC<Props> = ({
         </div>
       </section>
 
-      {/* Indicadores de apoio */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <TrendingDown className="h-4 w-4 text-sky-400" />
-            Ritmo da equipe ágil
-          </div>
-          <div className="mt-1 text-xl font-bold tabular-nums text-white">
-            {fmtNum(agile.velocidadeMedia, 1)} <span className="text-xs font-normal text-slate-400">pts/sprint</span>
-          </div>
-          <div className="mt-1 text-xs text-slate-400">Meta: 17,3 pts/sprint</div>
-        </div>
-
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <ShieldAlert className="h-4 w-4 text-amber-400" />
-            Riscos em aberto
-          </div>
-          <div className="mt-1 text-xl font-bold tabular-nums text-white">{fmtBRL0(governance.exposicaoTotalVme)}</div>
-          <div className={`mt-1 text-xs ${reservaCobre ? "text-emerald-400" : "text-rose-300"}`}>
-            {reservaCobre ? "Reserva de contingência cobre" : "Reserva de contingência não cobre"}
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <AlertTriangle className="h-4 w-4 text-rose-400" />
-            Falhas de governança
-          </div>
-          <div className="mt-1 text-xl font-bold tabular-nums text-white">{governance.pedidosDiretos.length + violacoesAlcada}</div>
-          <div className="mt-1 text-xs text-slate-400">Pedidos e mudanças fora do fluxo</div>
-        </div>
-
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <CheckCircle2 className="h-4 w-4 text-indigo-400" />
-            Backlog entregue
-          </div>
-          <div className="mt-1 text-xl font-bold tabular-nums text-white">
-            {agile.itensTotaisBacklog > 0
-              ? `${fmtNum((agile.itensConcluidosTotal / agile.itensTotaisBacklog) * 100, 0)}%`
-              : "—"}
-          </div>
-          <div className="mt-1 text-xs text-slate-400">
-            {agile.itensConcluidosTotal} de {agile.itensTotaisBacklog} itens
-          </div>
-        </div>
-      </div>
-
-      {/* Diagnóstico e Achados (Parte 3) */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      {/* Todos os indicadores de controle do projeto */}
+      <section aria-labelledby="project-kpis" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold text-white">Principais achados</h2>
-            <p className="text-xs text-slate-400">O que está errado, quanto custa e o que fazer.</p>
+            <h2 id="project-kpis" className="text-lg font-semibold text-white">Indicadores de controle do projeto</h2>
+            <p className="text-xs text-slate-400">Clique em qualquer indicador para abrir a tela detalhada.</p>
           </div>
           <span className="rounded-full bg-sky-500/15 px-3 py-1 text-xs font-medium text-sky-300">
             Data de status: {fmtDateBR(statusDate)}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {achados.map((a) => (
-            <div key={a.id} className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-              <h3 className="text-sm font-semibold text-white">
-                <span className="mr-2 rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-xs text-sky-300">{a.id}</span>
-                {a.titulo}
-              </h3>
-              <p className="mt-2 text-xs font-medium text-rose-300">Impacto: {a.impacto}</p>
-              <p className="mt-1 text-xs text-emerald-300">Ação: {a.acao}</p>
-              <Detalhes titulo="Evidência e causa" className="mt-2">
-                <div className="space-y-1 text-xs text-slate-300">
-                  <p>
-                    <strong className="text-slate-200">Evidência:</strong> {a.evidencia}
-                  </p>
-                  <p>
-                    <strong className="text-slate-200">Causa:</strong> {a.causa}
-                  </p>
-                  <p className="text-slate-400">Dono: {a.dono}</p>
-                </div>
-              </Detalhes>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <button
+            type="button"
+            onClick={() => onNavigate("network")}
+            className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-left transition hover:border-sky-500/50"
+          >
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <CalendarClock className="h-4 w-4 text-amber-400" />
+              Desempenho de prazo (IDP)
             </div>
-          ))}
+            <div className="mt-1 text-xl font-bold tabular-nums text-white">{fmtNum(evm.idpTotal, 3)}</div>
+            <div className="mt-1 text-xs text-slate-400">
+              Atraso: +{network.atrasoContratualDu} du · {fmtBRL0(network.atrasoContratualDu * 5400)}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate("evm")}
+            className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-left transition hover:border-sky-500/50"
+          >
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <Activity className="h-4 w-4 text-rose-400" />
+              Desempenho de custo (IDC)
+            </div>
+            <div className="mt-1 text-xl font-bold tabular-nums text-white">{fmtNum(evm.idcTotal, 3)}</div>
+            <div className="mt-1 text-xs text-slate-400">
+              VA {fmtMi(evm.vaTotal)} · CR {fmtMi(evm.crTotal)}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate("agile")}
+            className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-left transition hover:border-sky-500/50"
+          >
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <TrendingDown className="h-4 w-4 text-sky-400" />
+              Ritmo da equipe ágil
+            </div>
+            <div className="mt-1 text-xl font-bold tabular-nums text-white">
+              {fmtNum(agile.velocidadeMedia, 1)} <span className="text-xs font-normal text-slate-400">pts/sprint</span>
+            </div>
+            <div className="mt-1 text-xs text-slate-400">
+              R2: {fmtDateBR(agile.dataPrevistaR2)} · R3: {fmtDateBR(agile.dataPrevistaR3)}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate("agile")}
+            className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-left transition hover:border-sky-500/50"
+          >
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              Backlog entregue
+            </div>
+            <div className="mt-1 text-xl font-bold tabular-nums text-white">
+              {agile.itensTotaisBacklog > 0
+                ? `${fmtNum((agile.itensConcluidosTotal / agile.itensTotaisBacklog) * 100, 0)}%`
+                : "—"}
+            </div>
+            <div className="mt-1 text-xs text-slate-400">
+              {agile.itensConcluidosTotal}/{agile.itensTotaisBacklog} itens · {agile.pontosConcluidosTotal} pts
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate("governance")}
+            className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-left transition hover:border-sky-500/50"
+          >
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <ShieldAlert className="h-4 w-4 text-amber-400" />
+              Riscos abertos (VME)
+            </div>
+            <div className="mt-1 text-xl font-bold tabular-nums text-white">{fmtBRL0(governance.exposicaoTotalVme)}</div>
+            <div className={`mt-1 text-xs ${reservaCobre ? "text-emerald-400" : "text-rose-300"}`}>
+              Reserva: {fmtBRL0(governance.reservaContingencia)} ({reservaCobre ? "cobre" : "insuficiente"})
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate("governance")}
+            className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-left transition hover:border-sky-500/50"
+          >
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <AlertTriangle className="h-4 w-4 text-rose-400" />
+              Escopo & Alçadas
+            </div>
+            <div className="mt-1 text-xl font-bold tabular-nums text-white">
+              {governance.pedidosDiretos.length} dir. · {violacoesAlcada} alç.
+            </div>
+            <div className="mt-1 text-xs text-slate-400">
+              {ptsPedidosDiretos} pts diretos · {mudancasForaAlcada.length} SMs acima do limite
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate("agile")}
+            className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-left transition hover:border-sky-500/50"
+          >
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <Bug className="h-4 w-4 text-sky-400" />
+              Qualidade & Piloto
+            </div>
+            <div className="mt-1 text-xl font-bold tabular-nums text-white">
+              NPS {lastFunil?.nps ?? "—"} · {totalDefeitos} bugs
+            </div>
+            <div className="mt-1 text-xs text-slate-400">
+              Pulso {lastPulso?.satisfacao_media ?? "—"}/5 · {openImpsCount} impedimento(s)
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate("people")}
+            className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-left transition hover:border-sky-500/50"
+          >
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <Users className="h-4 w-4 text-sky-400" />
+              Equipe & Folha Mensal
+            </div>
+            <div className="mt-1 text-xl font-bold tabular-nums text-white">{fmtBRL0(folhaMensal)}</div>
+            <div className="mt-1 text-xs text-slate-400">
+              {db["04_equipe"].length} pessoas · {fmtNum(totalHoras, 1)} h apontadas
+            </div>
+          </button>
         </div>
-      </div>
+      </section>
 
       {/* Conferência dos 13 Números de Controle do Dossiê */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
