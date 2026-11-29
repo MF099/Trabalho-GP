@@ -15,17 +15,12 @@ import {
   BarChart,
   CartesianGrid,
   Legend,
-  Line,
-  LineChart,
-  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import {
-  buildCalendarHelpers,
-  computeEVM,
   fmtBRL0,
   fmtDateBR,
   fmtNum,
@@ -99,32 +94,45 @@ export const DashboardExecutive: React.FC<Props> = ({
     [db]
   );
 
-  // Curva S mensal (R$ mil) até a data de status
-  const curvaS = useMemo(() => {
-    const calH = buildCalendarHelpers(db["11_calendario"]);
-    const dates = [
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-25",
-      "2026-10-30",
-      "2026-11-13",
-    ].filter((d) => d <= statusDate);
+  // Gráfico 1: Percentual Planejado × Concluído por Frente (Preditiva, Ágil, Total)
+  const avancoFrentes = useMemo(() => {
+    const pct = (v: number, t: number) => (t > 0 ? Math.round((v / t) * 1000) / 10 : 0);
+    return [
+      {
+        frente: "Frente Preditiva",
+        planejado: pct(evm.vpPred, evm.ontPred),
+        concluido: pct(evm.vaPred, evm.ontPred),
+      },
+      {
+        frente: "Frente Ágil",
+        planejado: pct(evm.vpAgil, evm.ontAgil),
+        concluido: pct(evm.vaAgil, evm.ontAgil),
+      },
+      {
+        frente: "Projeto Total",
+        planejado: pct(evm.vpTotal, evm.ontTotal),
+        concluido: pct(evm.vaTotal, evm.ontTotal),
+      },
+    ];
+  }, [evm]);
 
-    return dates.map((d) => {
-      const e = computeEVM(db, d, calH, network);
+  // Gráfico 2: Percentual Concluído por Épico do Produto Digital (EP01–EP08)
+  const avancoEpicos = useMemo(() => {
+    return db["13_epicos"].map((ep) => {
+      const itens = db["14_backlog_itens"].filter((b) => b.id_epico === ep.id_epico);
+      const ptsTot = itens.reduce((a, b) => a + Number(b.pontos || 0), 0);
+      const ptsDone = itens
+        .filter((b) => b.status === "CONCLUIDO" && (!b.data_conclusao || b.data_conclusao <= statusDate))
+        .reduce((a, b) => a + Number(b.pontos || 0), 0);
       return {
-        data: fmtDateBR(d).slice(0, 5),
-        vp: Math.round(e.vpTotal / 1000),
-        va: Math.round(e.vaTotal / 1000),
-        cr: Math.round(e.crTotal / 1000),
+        epico: ep.id_epico,
+        nome: `${ep.id_epico} — ${ep.nome_epico}`,
+        concluido: ptsTot > 0 ? Math.round((ptsDone / ptsTot) * 100) : 0,
+        ptsDone,
+        ptsTot,
       };
     });
-  }, [db, statusDate, network]);
+  }, [db, statusDate]);
 
   const backlogPct =
     agile.itensTotaisBacklog > 0
@@ -276,48 +284,51 @@ export const DashboardExecutive: React.FC<Props> = ({
         </button>
       </div>
 
-      {/* Linha 3: 2 Gráficos Gerenciais Principais */}
+      {/* Linha 3: 2 Gráficos Gerenciais Exclusivos (sem repetição com outras abas) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-white">Curva S — Evolução Financeira (R$ mil)</h2>
-              <p className="text-xs text-slate-400">Valor Planejado (VP) × Valor Agregado (VA) × Custo Real (CR)</p>
+              <h2 className="text-sm font-semibold text-white">Avanço Planejado × Concluído por Frente (%)</h2>
+              <p className="text-xs text-slate-400">Percentual de valor planejado vs. entregue em cada frente</p>
             </div>
             <CheckCircle2 className="h-4 w-4 text-sky-400" />
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={curvaS}>
+              <BarChart data={avancoFrentes}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis dataKey="data" stroke="#94a3b8" fontSize={11} />
-                <YAxis stroke="#94a3b8" fontSize={11} />
-                <Tooltip contentStyle={{ backgroundColor: "#0e1620", borderColor: "#1e2b3a", fontSize: 12 }} />
+                <XAxis dataKey="frente" stroke="#94a3b8" fontSize={11} />
+                <YAxis domain={[0, 100]} stroke="#94a3b8" fontSize={11} unit="%" />
+                <Tooltip
+                  contentStyle={{ backgroundColor: "#0e1620", borderColor: "#1e2b3a", fontSize: 12 }}
+                  formatter={(v: number) => [`${fmtNum(v, 1)}%`, ""]}
+                />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Line type="monotone" dataKey="vp" name="VP (Planejado)" stroke="#64748b" strokeWidth={2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="va" name="VA (Agregado)" stroke="#2dd4bf" strokeWidth={2.5} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="cr" name="CR (Custo Real)" stroke="#b85d53" strokeWidth={2.2} dot={{ r: 3 }} />
-              </LineChart>
+                <Bar dataKey="planejado" name="Planejado (%)" fill="#1e3a5f" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="concluido" name="Concluído (%)" fill="#139297" radius={[4, 4, 0, 0]} />
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
           <div className="mb-3">
-            <h2 className="text-sm font-semibold text-white">Velocidade por Sprint (Story Points)</h2>
-            <p className="text-xs text-slate-400">Pontos concluídos por sprint × meta de linha de base (17,3 pts)</p>
+            <h2 className="text-sm font-semibold text-white">Conclusão por Épico do Produto (%)</h2>
+            <p className="text-xs text-slate-400">Percentual de story points concluídos em cada épico (EP01–EP08)</p>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={agile.velocidadesSprints}>
+              <BarChart data={avancoEpicos} layout="vertical" margin={{ left: 6, right: 16 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis dataKey="id" stroke="#94a3b8" fontSize={11} />
-                <YAxis stroke="#94a3b8" fontSize={11} />
-                <Tooltip contentStyle={{ backgroundColor: "#0e1620", borderColor: "#1e2b3a", fontSize: 12 }} />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
-                <ReferenceLine y={17.3} stroke="#b89456" strokeDasharray="4 4" />
-                <Bar dataKey="pontosPlanejados" name="Na Sprint" fill="#1e3a5f" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="pontosConcluidos" name="Concluídos" fill="#139297" radius={[4, 4, 0, 0]} />
+                <XAxis type="number" domain={[0, 100]} stroke="#94a3b8" fontSize={11} unit="%" />
+                <YAxis type="category" dataKey="epico" stroke="#94a3b8" fontSize={11} width={44} />
+                <Tooltip
+                  contentStyle={{ backgroundColor: "#0e1620", borderColor: "#1e2b3a", fontSize: 12 }}
+                  labelFormatter={(_, payload) => payload?.[0]?.payload?.nome ?? ""}
+                  formatter={(v: number) => [`${v}%`, "Concluído"]}
+                />
+                <Bar dataKey="concluido" name="Concluído (%)" fill="#2dd4bf" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
