@@ -239,7 +239,7 @@ export function App() {
   const navItems = [
     { id: "dashboard", label: "Início", icon: LayoutDashboard },
     { id: "entry", label: "Lançamentos", icon: FileSpreadsheet },
-    { id: "network", label: "Prazo, EAP e Gantt", icon: GitBranch },
+    { id: "network", label: "Cronograma", icon: GitBranch },
     { id: "evm", label: "Custo e valor agregado", icon: Activity },
     { id: "agile", label: "Painel Ágil", icon: Kanban },
     { id: "people", label: "Pessoas e produtividade", icon: Users },
@@ -400,6 +400,7 @@ export function App() {
                 onChange={(event) => setStatusDate(event.target.value)}
                 className="bg-slate-900 font-semibold tabular-nums text-sky-300"
               >
+                <option value="2026-09-25">25/09/2026</option>
                 <option value="2026-10-30">30/10/2026</option>
                 <option value="2026-11-13">13/11/2026</option>
               </select>

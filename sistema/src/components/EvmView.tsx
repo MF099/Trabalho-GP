@@ -1,10 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   CartesianGrid,
   Legend,
   Line,
   LineChart,
-  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -12,7 +11,7 @@ import {
 } from "recharts";
 import { buildCalendarHelpers, computeEVM, fmtBRL, fmtBRL0, fmtDateBR, fmtNum, type AgileMetrics, type NetworkResult } from "../engine/calculations";
 import type { ProjectDatabase } from "../types/project";
-import { Detalhes, TabelaDoGrafico, useLigacaoGrafico } from "./ui";
+import { Detalhes } from "./ui";
 
 interface Props {
   db: ProjectDatabase;
@@ -22,10 +21,8 @@ interface Props {
 }
 
 export const EvmView: React.FC<Props> = ({ db, statusDate }) => {
-  const [cutDate, setCutDate] = useState<string>(statusDate);
+  const cutDate = statusDate;
   const calH = buildCalendarHelpers(db["11_calendario"]);
-  const agileAtCut = undefined;
-  void agileAtCut;
   const evm = computeEVM(db, cutDate, calH, {
     ...({} as NetworkResult),
     activities: computeEvmActivities(db, calH),
@@ -109,43 +106,13 @@ export const EvmView: React.FC<Props> = ({ db, statusDate }) => {
     });
   }
 
-  const curva = useLigacaoGrafico(evm.curvaS, "label");
-
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-        <div>
-          <h2 className="text-lg font-bold text-white">Custo e valor agregado</h2>
-          <p className="text-xs text-slate-400">
-            Compara o que foi planejado, o que foi entregue e o que foi gasto até a data escolhida.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {[
-            { d: "2026-09-25", label: "25/09 (Folha M3)" },
-            { d: "2026-10-30", label: "30/10 (Histórico)" },
-            { d: "2026-11-13", label: "13/11 (Status)" },
-          ].map((opt) => (
-            <button
-              key={opt.d}
-              onClick={() => setCutDate(opt.d)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                cutDate === opt.d
-                  ? "bg-sky-500 text-white"
-                  : "border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Resumo Frentes */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         {[
-          { title: "Orçamento aprovado", val: fmtBRL0(evm.ontTotal), sub: "Soma das frentes preditiva e ágil" },
-          { title: "Custo previsto no fim", val: fmtBRL0(evm.entTotal), sub: `${fmtBRL0(evm.entTotal - evm.ontTotal)} acima do orçamento` },
+          { title: "Orçamento aprovado (ONT)", val: fmtBRL0(evm.ontTotal), sub: "Soma das frentes preditiva e ágil" },
+          { title: "Custo previsto no fim (ENT)", val: fmtBRL0(evm.entTotal), sub: `${fmtBRL0(evm.entTotal - evm.ontTotal)} acima do orçamento` },
           { title: "Eficiência de custo (IDC)", val: fmtNum(evm.idcTotal, 2), sub: `Cada R$ 1 gasto entrega R$ ${fmtNum(evm.idcTotal, 2)}` },
           { title: "Eficiência de prazo (IDP)", val: fmtNum(evm.idpTotal, 2), sub: `Entregou ${fmtNum(evm.idpTotal * 100, 0)}% do planejado` },
         ].map((c) => (
@@ -159,43 +126,23 @@ export const EvmView: React.FC<Props> = ({ db, statusDate }) => {
 
       {/* Curva S */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
-        <h3 className="text-sm font-semibold text-white">Curva S do projeto (R$ mil)</h3>
-        <p className="mb-3 text-xs text-slate-400">
-          Custo real acima do valor entregue indica gasto maior que o previsto. Passe o mouse no gráfico ou na tabela.
-        </p>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-        <div className="h-72 w-full lg:col-span-3">
+        <h3 className="mb-3 text-sm font-semibold text-white">Curva S do projeto (R$ mil)</h3>
+        <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={evm.curvaS} {...curva.chartProps}>
-              {curva.ativoX !== undefined && <ReferenceLine x={curva.ativoX} stroke="#5eead4" strokeDasharray="4 4" />}
+            <LineChart data={evm.curvaS}>
               <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
               <XAxis dataKey="label" stroke="#94a3b8" fontSize={12} />
               <YAxis stroke="#94a3b8" fontSize={12} />
               <Tooltip
-                contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", color: "#f8fafc" }}
+                contentStyle={{ backgroundColor: "#0e1620", borderColor: "#1e2b3a", color: "#f8fafc" }}
                 formatter={(v: number) => [`R$ ${fmtNum(v, 1)} mil`, ""]}
               />
               <Legend />
-              <Line type="monotone" dataKey="vp" name="VP (Planejado)" stroke="#38bdf8" strokeWidth={2.5} dot={{ r: 3 }} />
-              <Line type="monotone" dataKey="va" name="VA (Agregado)" stroke="#34d399" strokeWidth={2.5} dot={{ r: 3 }} />
-              <Line type="monotone" dataKey="cr" name="CR (Custo Real)" stroke="#fb7185" strokeWidth={2.5} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="vp" name="VP (Planejado)" stroke="#64748b" strokeWidth={2.2} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="va" name="VA (Agregado)" stroke="#2dd4bf" strokeWidth={2.5} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="cr" name="CR (Custo Real)" stroke="#b85d53" strokeWidth={2.5} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
-        </div>
-        <div className="lg:col-span-2">
-          <TabelaDoGrafico
-            dados={evm.curvaS}
-            ativo={curva.ativo}
-            onAtivo={curva.setAtivo}
-            alturaMax="max-h-72"
-            colunas={[
-              { titulo: "Data", valor: (r) => r.label },
-              { titulo: "VP", valor: (r) => fmtNum(r.vp, 0), direita: true, cor: "text-sky-300" },
-              { titulo: "VA", valor: (r) => fmtNum(r.va, 0), direita: true, cor: "text-emerald-300" },
-              { titulo: "CR", valor: (r) => fmtNum(r.cr, 0), direita: true, cor: "text-rose-300" },
-            ]}
-          />
-        </div>
         </div>
       </div>
 
