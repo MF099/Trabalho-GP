@@ -230,11 +230,12 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-radius: 9px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.25s var(--ease);
     }
 
@@ -661,79 +662,70 @@
     </section>
 
     <!-- ================================================================= -->
-    <!-- SLIDE 4: PERGUNTA 1 — REDE PREDITIVA PERT/CPM ANIMADA (PESSOA 2)  -->
+    <!-- SLIDE 4: PERGUNTA 1 — POR QUE TERMINA EM 11/03/2027? (PESSOA 2)   -->
     <!-- ================================================================= -->
-    <section class="slide" data-speaker="Pessoa 2 · Pergunta 1 (Rede Preditiva PERT/CPM)" data-time="2:00 – 3:10">
+    <section class="slide" data-speaker="Pessoa 2 · Pergunta 1 (Prazo e Caminho Crítico)" data-time="2:00 – 3:10">
       <div class="s-top">
         <div>
-          <span class="kicker">PERGUNTA 1 · REDE PREDITIVA PERT/CPM (39 ATIVIDADES) E CAMINHO CRÍTICO</span>
-          <h1>Como a Rede Preditiva e o Marco da Release 2 Definem o Término</h1>
+          <span class="kicker">PERGUNTA 1 · QUANDO TERMINA E O QUE DEFINE A DATA?</span>
+          <h1>A Release 2 Empurra o Fim para Depois do Contrato</h1>
         </div>
         <div class="seg-group">
-          <button class="seg-btn" id="s4BtnLb" onclick="setCpmAnim('lb')">1. Linha de Base Preditiva (213 du)</button>
-          <button class="seg-btn active" id="s4BtnReal" onclick="setCpmAnim('real')">2. Rede Atual em 13/11 (260 du)</button>
-          <button class="seg-btn" id="s4BtnM4" onclick="setCpmAnim('m4')">3. Compressão Preditiva (−5 a −10 du)</button>
+          <button class="seg-btn" id="s4BtnLb" onclick="setCpmAnim('lb')">1. Plano Original</button>
+          <button class="seg-btn active" id="s4BtnReal" onclick="setCpmAnim('real')">2. Situação Atual (13/11)</button>
+          <button class="seg-btn" id="s4BtnM4" onclick="setCpmAnim('m4')">3. Com Compressão</button>
         </div>
       </div>
 
-      <!-- Animated Timeline Stage -->
+      <!-- Animated Timeline Stage: ultra-clean 3 blocks -->
       <div class="card" style="flex:1; justify-content:space-between;">
         <div class="card-label">
-          <span id="s4StageTitle">CADEIA PREDITIVA DE CAMPO E HOMOLOGAÇÃO (PERT σ = 5,01 DU · 84,1% DE CHANCE EM +5 DU)</span>
-          <span class="pill pill-rose" id="s4StageBadge">Término: 11/03/2027 (260 dias úteis)</span>
+          <span id="s4StageTitle">SEQUÊNCIA CRÍTICA ATÉ A ENTREGA FINAL</span>
+          <span class="pill pill-rose" id="s4StageBadge">Previsão Atual: 11/03/2027 (+32 dias úteis)</span>
         </div>
 
-        <div class="tl-stage">
+        <div class="tl-stage" style="height:155px; display:flex; align-items:center;">
           <!-- Contract Deadline Line -->
           <div style="position:absolute; left:68%; top:0; bottom:0; border-left:2px dashed var(--amber); z-index:10;">
-            <span style="position:absolute; top:8px; left:8px; font-size:11px; font-weight:800; color:var(--amber); white-space:nowrap;">
-              PRAZO CONTRATUAL · 22/01/27 (228 DU)
+            <span style="position:absolute; top:10px; left:10px; font-size:11.5px; font-weight:800; color:var(--amber); white-space:nowrap;">
+              LIMITE CONTRATUAL · 22/01/27
             </span>
           </div>
 
-          <!-- Top Track: Espinha Dorsal Preditiva -->
-          <div style="position:absolute; left:24px; top:14px; font-size:11px; color:var(--teal); font-weight:800;">ESPINHA DORSAL PREDITIVA (PILOTO → TREINAMENTO → TESTES → CAMPANHA & GO-LIVE → OPERAÇÃO ASSISTIDA)</div>
-
-          <!-- Block 1: Piloto + Treinamento / Marco R2 -->
-          <div class="tl-block" id="tlBlockR2" style="top:42px; left:4%; width:38%; background:linear-gradient(135deg, #0284c7, #0369a1); border:1px solid #38bdf8;">
-            <span id="tlTitleR2">Piloto (40 Oficinas) + Marco Release 2</span>
-            <span style="font-size:11px; font-weight:500; opacity:0.95;" id="tlSubR2">Piloto (40 du) + Treino (18 du) · R2 fecha em 11/12/26</span>
+          <!-- Block 1: Release 2 -->
+          <div class="tl-block" id="tlBlockR2" style="top:54px; left:3%; width:39%; height:64px; background:linear-gradient(135deg, #0284c7, #0369a1); border:1px solid #38bdf8;">
+            <span style="font-size:15px;">1. Release 2 (Ágil)</span>
+            <span style="font-size:12px; font-weight:500; opacity:0.95;" id="tlSubR2">Fecha em 11/12/2026</span>
           </div>
 
-          <!-- Block 2: Testes de Carga + Auditoria + Lançamento (27 du preditivos) -->
-          <div class="tl-block" id="tlBlockGo" style="top:42px; left:43%; width:23%; background:linear-gradient(135deg, #d97706, #b45309); border:1px solid #fbbf24;">
-            <span>Testes, Auditoria e Campanha</span>
-            <span style="font-size:11px; font-weight:500; opacity:0.95;" id="tlSubGo">27 du preditivos (10 + 5 + 12 du)</span>
+          <!-- Block 2: Testes + Auditoria + Campanha -->
+          <div class="tl-block" id="tlBlockGo" style="top:54px; left:43%; width:23%; height:64px; background:linear-gradient(135deg, #d97706, #b45309); border:1px solid #fbbf24;">
+            <span style="font-size:15px;">2. Testes &amp; Go-Live</span>
+            <span style="font-size:12px; font-weight:500; opacity:0.95;" id="tlSubGo">27 dias úteis</span>
           </div>
 
-          <!-- Block 3: Operação Assistida + Encerramento (33 du preditivos) -->
-          <div class="tl-block" id="tlBlockOp" style="top:42px; left:67%; width:28%; background:linear-gradient(135deg, #e11d48, #be123c); border:1px solid #fb7185;">
-            <span>Operação Assistida Pós-Go-Live</span>
-            <span style="font-size:11px; font-weight:500; opacity:0.95;" id="tlSubOp">33 du preditivos → Fim 11/03/27</span>
-          </div>
-
-          <!-- Bottom Track: Ramo Preditivo Puro e Compressão -->
-          <div class="tl-block" id="tlBlockA27" style="top:116px; left:4%; width:54%; background:rgba(15,23,42,0.9); border:1px solid var(--border); color:var(--text);">
-            <span id="tlTitleA27">Rede Preditiva de Campo: Marca → Kits Oficinas → Piloto (40 du) → Treinamento (18 du) → Go-Live</span>
-            <span style="font-size:11px; font-weight:500; color:var(--muted);" id="tlSubA27">Incerteza PERT: σ = 5,01 dias úteis (variância σ² = 25,06) · 84,11% de probabilidade em +5 du</span>
+          <!-- Block 3: Operação Assistida -->
+          <div class="tl-block" id="tlBlockOp" style="top:54px; left:67%; width:29%; height:64px; background:linear-gradient(135deg, #e11d48, #be123c); border:1px solid #fb7185;">
+            <span style="font-size:15px;">3. Operação Assistida</span>
+            <span style="font-size:12px; font-weight:500; opacity:0.95;" id="tlSubOp">33 du → Fim 11/03/27</span>
           </div>
         </div>
 
         <div class="bento-3" style="flex:0;">
           <div style="background:#080e1a; border:1px solid var(--border); border-radius:14px; padding:14px 18px;">
-            <div class="card-label">ATIVIDADES PREDITIVAS FINAIS</div>
-            <div class="med-num c-amber" id="s4Kpi1" style="font-size:28px; margin-top:4px;">60 dias úteis</div>
-            <div class="short-caption" id="s4Kpi1Sub">Testes (10) + Auditoria (5) + Campanha (12) + Op. Assistida (30) + Aceite (3)</div>
+            <div class="card-label">ENTREGA DA RELEASE 2</div>
+            <div class="med-num c-sky" id="s4Kpi2" style="font-size:30px; margin-top:4px;">11/12/2026</div>
+            <div class="short-caption" id="s4Kpi2Sub">Atrasa 30 dias úteis em relação ao plano</div>
           </div>
           <div style="background:#080e1a; border:1px solid var(--border); border-radius:14px; padding:14px 18px;">
-            <div class="card-label">PONTO DE ENCONTRO (MARCO R2)</div>
-            <div class="med-num c-sky" id="s4Kpi2" style="font-size:28px; margin-top:4px;">11/12/2026</div>
-            <div class="short-caption" id="s4Kpi2Sub">Libera o bloco final preditivo de homologação e lançamento</div>
+            <div class="card-label">ETAPA FINAL PREDITIVA</div>
+            <div class="med-num c-amber" id="s4Kpi1" style="font-size:30px; margin-top:4px;">+60 dias úteis</div>
+            <div class="short-caption" id="s4Kpi1Sub">Testes, Auditoria, Lançamento e Operação</div>
           </div>
           <div style="background:#080e1a; border:1px solid var(--border); border-radius:14px; padding:14px 18px;">
-            <div class="card-label">TÉRMINO PROJETADO NA REDE</div>
-            <div class="med-num c-rose" id="s4Kpi3" style="font-size:28px; margin-top:4px;">11/03/2027</div>
-            <div class="short-caption" id="s4Kpi3Sub">260 du (+32 du após o contrato · R$ 172,8k multa)</div>
+            <div class="card-label">TÉRMINO PREVISTO</div>
+            <div class="med-num c-rose" id="s4Kpi3" style="font-size:30px; margin-top:4px;">11/03/2027</div>
+            <div class="short-caption" id="s4Kpi3Sub">+32 du de atraso (R$ 172,8k de multa)</div>
           </div>
         </div>
       </div>
@@ -810,21 +802,21 @@
         <!-- 3 Big Flow Metrics -->
         <div style="display:flex; flex-direction:column; gap:16px;">
           <div class="card" style="flex:1; padding:18px 22px;">
-            <div class="card-label">LEI DE LITTLE (WIP = λ × W)</div>
-            <div class="big-num c-amber" style="font-size:44px; margin:4px 0;">5,61 itens</div>
-            <div class="short-caption">Excesso de trabalho simultâneo aberto</div>
+            <div class="card-label">TRABALHO SIMULTÂNEO (WIP)</div>
+            <div class="big-num c-amber" style="font-size:44px; margin:4px 0;">5,6 itens</div>
+            <div class="short-caption">Muitas tarefas abertas ao mesmo tempo</div>
           </div>
 
           <div class="card" style="flex:1; padding:18px 22px;">
-            <div class="card-label">TEMPO DE CICLO MÉDIO</div>
-            <div class="big-num c-sky" style="font-size:44px; margin:4px 0;">7,81 du</div>
-            <div class="short-caption">8,14 du no corte S10–S14 (Vazão 0,70 it/du)</div>
+            <div class="card-label">TEMPO MÉDIO POR TAREFA</div>
+            <div class="big-num c-sky" style="font-size:44px; margin:4px 0;">7,8 dias</div>
+            <div class="short-caption">Tempo de ciclo ativo até concluir</div>
           </div>
 
           <div class="card glow-rose" style="flex:1; padding:18px 22px;">
-            <div class="card-label">TAXA DE FALHA EM MUDANÇA (DORA)</div>
+            <div class="card-label">RETRABALHO EM ENTREGAS</div>
             <div class="big-num c-rose" style="font-size:44px; margin:4px 0;">26,2%</div>
-            <div class="short-caption">Retrabalho em 16 deploys · MTTR 2,41h</div>
+            <div class="short-caption">1 em cada 4 entregas volta para correção</div>
           </div>
         </div>
       </div>
@@ -1121,7 +1113,7 @@
           </div>
           <div>
             <div class="big-num c-sky">R$ 73,0 k</div>
-            <div class="short-caption">Colchão oficial do projeto (Tabela 01)</div>
+            <div class="short-caption">Colchão financeiro reservado para riscos</div>
           </div>
           <div class="anim-bar-track"><div class="anim-bar-fill" data-w="62.8%" style="background:var(--sky);"></div></div>
         </div>
@@ -1164,8 +1156,8 @@
         <!-- Dynamic Morphing Cash Flow Curve (Year 0 to Year 7) -->
         <div class="card">
           <div class="card-label">
-            <span>TRAJETÓRIA DO FLUXO DE CAIXA ACUMULADO (ANO 0 AO ANO 7 · R$ MIL)</span>
-            <span class="c-teal" id="scChartLabel">★ C4 (+R$ 4.166k) vs. Base C1 (+R$ 3.711k)</span>
+            <span>FLUXO ACUMULADO (ANO 0 AO ANO 7)</span>
+            <span class="c-teal" id="scChartLabel">★ C4: +R$ 4,17M vs. Base C1: +R$ 3,71M</span>
           </div>
           <svg viewBox="0 0 560 250" style="width:100%; height:100%; overflow:visible;">
             <!-- Zero line (Payback crossover) -->
@@ -1240,39 +1232,39 @@
 
       <div class="bento-3" style="grid-template-rows: 1fr 1fr;">
         <div class="card" style="padding:18px 22px;">
-          <div class="card-label"><span>1 · ATRASO NA RELEASE 2</span><span class="pill pill-amber">Scrum Master</span></div>
+          <div class="card-label"><span>1 · RELEASE 2</span><span class="pill pill-amber">Scrum Master</span></div>
           <div class="big-num c-amber" style="font-size:42px;">+32 du</div>
-          <div class="short-caption">WIP alto (5,61) → Limitar WIP a 3 e destravar Sprint 16</div>
+          <div class="short-caption">WIP alto (5,6) → Limitar WIP a 3 e destravar Sprint 16</div>
         </div>
 
         <div class="card glow-rose" style="padding:18px 22px;">
-          <div class="card-label"><span>2 · CONTRATO VISIONAI (IA)</span><span class="pill pill-rose">Gerente do Projeto</span></div>
+          <div class="card-label"><span>2 · VISIONAI (IA)</span><span class="pill pill-rose">Gerente</span></div>
           <div class="big-num c-rose" style="font-size:42px;">+R$ 183,9 k</div>
           <div class="short-caption">Estouro de +160% em T&M → Impor teto fixo imediato</div>
         </div>
 
         <div class="card glow-rose" style="padding:18px 22px;">
-          <div class="card-label"><span>3 · ESCOPO SEM CONTROLE</span><span class="pill pill-rose">Product Owner</span></div>
+          <div class="card-label"><span>3 · ESCOPO INFORMAL</span><span class="pill pill-rose">Product Owner</span></div>
           <div class="big-num c-rose" style="font-size:42px;">35 pts</div>
           <div class="short-caption">9 pedidos diretos da Dir. Comercial → Travar sem aprovação</div>
         </div>
 
         <div class="card" style="padding:18px 22px;">
-          <div class="card-label"><span>4 · SOBRECARGA HORAS EXTRAS</span><span class="pill pill-amber">Líder de Operações</span></div>
+          <div class="card-label"><span>4 · HORAS EXTRAS</span><span class="pill pill-amber">Operações</span></div>
           <div class="big-num c-amber" style="font-size:42px;">+40,8%</div>
           <div class="short-caption">Heitor em Out/26 (R$ 22,7k) → Redistribuir treinamentos</div>
         </div>
 
         <div class="card" style="padding:18px 22px;">
-          <div class="card-label"><span>5 · BAIXA PRODUTIVIDADE</span><span class="pill pill-sky">Líder de Infra</span></div>
-          <div class="big-num c-sky" style="font-size:42px;">IP 0,64</div>
-          <div class="short-caption">Integração IA e Base de Fotos → Padronizar 40 oficinas</div>
+          <div class="card-label"><span>5 · PRODUTIVIDADE</span><span class="pill pill-sky">Líder Infra</span></div>
+          <div class="big-num c-sky" style="font-size:42px;">−36%</div>
+          <div class="short-caption">Integração IA e Base de Fotos abaixo da meta (IP 0,64)</div>
         </div>
 
         <div class="card glow-teal" style="padding:18px 22px;">
-          <div class="card-label"><span>6 · ESCALA DE RECEITA</span><span class="pill pill-emerald">Comitê Diretor</span></div>
+          <div class="card-label"><span>6 · 2ª PRAÇA (C4)</span><span class="pill pill-emerald">Comitê</span></div>
           <div class="big-num c-emerald" style="font-size:42px;">6× VPL</div>
-          <div class="short-caption">Aprovar 2ª praça (C4) → VPL sobe para R$ 186,6 mil</div>
+          <div class="short-caption">Aprovar 2ª praça → VPL sobe para R$ 186,6 mil</div>
         </div>
       </div>
     </section>
@@ -1472,68 +1464,58 @@
       const bR2 = document.getElementById("tlBlockR2");
       const bGo = document.getElementById("tlBlockGo");
       const bOp = document.getElementById("tlBlockOp");
-      const bA27 = document.getElementById("tlBlockA27");
 
       if (mode === "lb") {
-        // Baseline: fits before 22/01/27 (68% line)
-        bR2.style.left = "4%"; bR2.style.width = "22%";
-        bGo.style.left = "27%"; bGo.style.width = "16%";
-        bOp.style.left = "44%"; bOp.style.width = "20%";
+        bR2.style.left = "3%"; bR2.style.width = "22%";
+        bGo.style.left = "26%"; bGo.style.width = "16%";
+        bOp.style.left = "43%"; bOp.style.width = "20%";
         bOp.style.background = "linear-gradient(135deg, #059669, #047857)";
-        bA27.style.width = "54%";
-        bA27.style.background = "rgba(15,23,42,0.9)";
-        document.getElementById("tlSubR2").textContent = "Linha de Base: 30/10/2026 (170 du)";
-        document.getElementById("tlSubGo").textContent = "27 du preditivos (10 + 5 + 12 du)";
-        document.getElementById("tlSubOp").textContent = "Fim Original: 18/12/26 (213 du — Sem multa)";
-        document.getElementById("tlTitleA27").textContent = "Rede Preditiva de Campo: Marca → Kits Oficinas → Piloto (40 du) → Treinamento (18 du) → Go-Live";
-        document.getElementById("tlSubA27").textContent = "Incerteza PERT: σ = 5,01 dias úteis (variância σ² = 25,06) · 84,11% de probabilidade em +5 du";
+        document.getElementById("tlSubR2").textContent = "Planejado: 30/10/2026";
+        document.getElementById("tlSubGo").textContent = "Testes & Lançamento";
+        document.getElementById("tlSubOp").textContent = "Fim Original: 18/12/26";
         document.getElementById("s4StageBadge").className = "pill pill-emerald";
-        document.getElementById("s4StageBadge").textContent = "Linha de Base Preditiva: 18/12/2026 (213 du)";
-        document.getElementById("s4Kpi1").textContent = "60 dias úteis";
+        document.getElementById("s4StageBadge").textContent = "Plano Original: 18/12/2026 (Sem multa)";
         document.getElementById("s4Kpi2").textContent = "30/10/2026";
+        document.getElementById("s4Kpi2Sub").textContent = "Data planejada na linha de base";
+        document.getElementById("s4Kpi1").textContent = "+43 dias úteis";
+        document.getElementById("s4Kpi1Sub").textContent = "Testes, Lançamento e Operação no prazo";
         document.getElementById("s4Kpi3").className = "med-num c-emerald";
         document.getElementById("s4Kpi3").textContent = "18/12/2026";
-        document.getElementById("s4Kpi3Sub").textContent = "15 du antes do prazo contratual (R$ 0 multa)";
+        document.getElementById("s4Kpi3Sub").textContent = "15 du antes do contrato (R$ 0 multa)";
       } else if (mode === "real") {
-        // Real 13/11: R2 expands and pushes Go-Live and Op past the 68% contract line
-        bR2.style.left = "4%"; bR2.style.width = "38%";
+        bR2.style.left = "3%"; bR2.style.width = "39%";
         bGo.style.left = "43%"; bGo.style.width = "23%";
-        bOp.style.left = "67%"; bOp.style.width = "28%";
+        bOp.style.left = "67%"; bOp.style.width = "29%";
         bOp.style.background = "linear-gradient(135deg, #e11d48, #be123c)";
-        bA27.style.width = "54%";
-        bA27.style.background = "rgba(15,23,42,0.9)";
-        document.getElementById("tlSubR2").textContent = "Piloto (40 du) + Treino (18 du) · R2 fecha em 11/12/26";
-        document.getElementById("tlSubGo").textContent = "27 du preditivos (10 + 5 + 12 du)";
-        document.getElementById("tlSubOp").textContent = "33 du preditivos → Fim 11/03/27 (+32 du)";
-        document.getElementById("tlTitleA27").textContent = "Rede Preditiva de Campo: Marca → Kits Oficinas → Piloto (40 du) → Treinamento (18 du) → Go-Live";
-        document.getElementById("tlSubA27").textContent = "Incerteza PERT: σ = 5,01 dias úteis (variância σ² = 25,06) · 84,11% de probabilidade em +5 du";
+        document.getElementById("tlSubR2").textContent = "Fecha em 11/12/2026";
+        document.getElementById("tlSubGo").textContent = "27 dias úteis";
+        document.getElementById("tlSubOp").textContent = "33 du → Fim 11/03/27";
         document.getElementById("s4StageBadge").className = "pill pill-rose";
-        document.getElementById("s4StageBadge").textContent = "Término: 11/03/2027 (260 dias úteis)";
-        document.getElementById("s4Kpi1").textContent = "60 dias úteis";
+        document.getElementById("s4StageBadge").textContent = "Previsão Atual: 11/03/2027 (+32 dias úteis)";
         document.getElementById("s4Kpi2").textContent = "11/12/2026";
+        document.getElementById("s4Kpi2Sub").textContent = "Atrasa 30 dias úteis em relação ao plano";
+        document.getElementById("s4Kpi1").textContent = "+60 dias úteis";
+        document.getElementById("s4Kpi1Sub").textContent = "Testes, Auditoria, Lançamento e Operação";
         document.getElementById("s4Kpi3").className = "med-num c-rose";
         document.getElementById("s4Kpi3").textContent = "11/03/2027";
-        document.getElementById("s4Kpi3Sub").textContent = "260 du (+32 du após o contrato · R$ 172,8k multa)";
+        document.getElementById("s4Kpi3Sub").textContent = "+32 du de atraso (R$ 172,8k de multa)";
       } else {
-        // Compression study: Piloto (-5 du) + Treino/Campanha/Op Assistida (-10 du)
-        bR2.style.left = "4%"; bR2.style.width = "33%";
-        bGo.style.left = "38%"; bGo.style.width = "19%";
-        bOp.style.left = "58%"; bOp.style.width = "21%";
+        bR2.style.left = "3%"; bR2.style.width = "33%";
+        bGo.style.left = "37%"; bGo.style.width = "19%";
+        bOp.style.left = "57%"; bOp.style.width = "22%";
         bOp.style.background = "linear-gradient(135deg, #0d9488, #0f766e)";
-        bA27.style.width = "46%";
-        bA27.style.background = "linear-gradient(135deg, #0d9488, #0f766e)";
-        document.getElementById("tlSubR2").textContent = "Treinamento comprimido (18 → 14 du)";
-        document.getElementById("tlSubGo").textContent = "Campanha comprimida (12 → 8 du)";
-        document.getElementById("tlSubOp").textContent = "Op. Assistida (30 → 22 du) → Fim 25/02/27";
-        document.getElementById("tlTitleA27").textContent = "Compressão do Piloto (−5 du: 40 → 35 du · Custo R$ 7,5k vs. Multa Evitada R$ 27k = +R$ 19,5k)";
-        document.getElementById("tlSubA27").textContent = "Compressão do Bloco Final Preditivo (Treino + Campanha + Op. Assistida): recupera 10 dias úteis na data final";
+        document.getElementById("tlSubR2").textContent = "Acelerada (+2 Devs, +1 QA)";
+        document.getElementById("tlSubGo").textContent = "Comprimida (23 du)";
+        document.getElementById("tlSubOp").textContent = "Comprimida (25 du) → 25/02/27";
         document.getElementById("s4StageBadge").className = "pill pill-emerald";
-        document.getElementById("s4StageBadge").textContent = "Compressão Preditiva: Ganha 5 a 10 dias úteis";
+        document.getElementById("s4StageBadge").textContent = "Com Compressão (C2): 25/02/2027 (−10 du)";
+        document.getElementById("s4Kpi2").textContent = "−10 dias úteis";
+        document.getElementById("s4Kpi2Sub").textContent = "Recuperados no prazo final";
         document.getElementById("s4Kpi1").textContent = "48 dias úteis";
-        document.getElementById("s4Kpi2").textContent = "−12 du comprimidos";
+        document.getElementById("s4Kpi1Sub").textContent = "Comprimindo Campanha e Op. Assistida";
         document.getElementById("s4Kpi3").className = "med-num c-teal";
         document.getElementById("s4Kpi3").textContent = "25/02/2027";
-        document.getElementById("s4Kpi3Sub").textContent = "Reduz atraso de 32 para 22 du (−R$ 54k de multa)";
+        document.getElementById("s4Kpi3Sub").textContent = "Atraso cai para 22 du (mas custa +R$ 214,7k)";
       }
     }
 
