@@ -86,6 +86,7 @@ export function App() {
   const [loginOpen, setLoginOpen] = useState<boolean>(false);
   const [loginDraft, setLoginDraft] = useState<string>("");
   const [activeTab, setActiveTab] = useState<string>("dashboard");
+  const [appliedScenarioLabel, setAppliedScenarioLabel] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>(() => {
     try {
@@ -181,6 +182,20 @@ export function App() {
     setDb(fresh);
     setStatusDate("2026-10-30");
     setAuditLogs([]);
+    setAppliedScenarioLabel(null);
+  };
+
+  const handleApplyScenarioToProject = (nextDb: ProjectDatabase, label: string, log: AuditEntry) => {
+    setDb(nextDb);
+    setAppliedScenarioLabel(label);
+    setAuditLogs((prev) => [log, ...prev].slice(0, 100));
+    void logEntryToSupabase(log);
+  };
+
+  const handleRestoreC1 = () => {
+    setDb(buildBase1311());
+    setStatusDate("2026-11-13");
+    setAppliedScenarioLabel(null);
   };
 
   const handleDeleteEntry = (entryId: string) => {
@@ -472,6 +487,10 @@ export function App() {
             evm={evm}
             network={network}
             scenarios={scenarios}
+            operador={operador}
+            appliedScenarioLabel={appliedScenarioLabel}
+            onApplyScenarioToProject={handleApplyScenarioToProject}
+            onRestoreC1={handleRestoreC1}
           />
         )}
         {activeTab === "mockups" && <ProductMockupsView db={db} statusDate={statusDate} />}

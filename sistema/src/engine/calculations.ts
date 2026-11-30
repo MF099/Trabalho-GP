@@ -1093,6 +1093,287 @@ export function simulateScenarios(
   };
 }
 
+export interface CustomScenarioLevers {
+  label: string;
+  presetIds: string[];
+  actModKeys: string[];
+  backModKeys: string[];
+  extraDevs: number;
+  extraQas: number;
+  mesesReforco: number;
+  varBeneficioPct: number;
+  varCustoOpAnual: number;
+  invAdicional: number;
+  anteciparOnda1: boolean;
+}
+
+export function leversFromPreset(db: ProjectDatabase, scenarioIds: string[]): CustomScenarioLevers {
+  const selected = db["43_cenarios"].filter((c) => scenarioIds.includes(c.id_cenario));
+  const actModKeys = db["44_cenario_atividades"]
+    .filter((a) => scenarioIds.includes(a.id_cenario))
+    .map((a) => `${a.id_cenario}:${a.id_atividade}`);
+  const backModKeys = db["45_cenario_backlog"]
+    .filter((b) => scenarioIds.includes(b.id_cenario))
+    .map((b) => `${b.id_cenario}:${b.id_item}`);
+  const recMods = db["46_cenario_recursos"].filter((r) => scenarioIds.includes(r.id_cenario));
+
+  const devRow = recMods.find((r) => r.papel.toLowerCase().includes("desenvolvedor"));
+  const qaRow = recMods.find((r) => r.papel.toLowerCase().includes("teste"));
+
+  return {
+    label: scenarioIds.join("+"),
+    presetIds: scenarioIds,
+    actModKeys,
+    backModKeys,
+    extraDevs: devRow ? num(devRow.quantidade) : 0,
+    extraQas: qaRow ? num(qaRow.quantidade) : 0,
+    mesesReforco: devRow ? num(devRow.meses, 4) : 4,
+    varBeneficioPct: selected.reduce((acc, c) => acc + num(c.variacao_beneficio_pct), 0),
+    varCustoOpAnual: selected.reduce((acc, c) => acc + num(c.variacao_custo_operacional_anual_rs), 0),
+    invAdicional: selected.reduce((acc, c) => acc + num(c.investimento_adicional_rs), 0),
+    anteciparOnda1: selected.some((c) => num(c.parcela_beneficio_antecipada_pct) > 0),
+  };
+}
+
+export function simulateCustomLevers(
+  db: ProjectDatabase,
+  statusDate: string,
+  calH: CalendarHelpers,
+  baseAgile: AgileMetrics,
+  baseEvm: EVMSummary,
+  baseNet: NetworkResult,
+  levers: CustomScenarioLevers
+): ScenarioSimulation & { velFinal: number; ptsIncl: number; ptsExcl: number; custoEquipeExtra: number; custoRedeExtra: number } {
+  const params = getParamMap(db);
+  const tma = num(params.taxa_minima_de_atratividade_aa, 0.14);
+  const custoAtrasoDu = num(params.custo_do_atraso_por_du_rs, 5400);
+
+  const actKeySet = new Set(levers.actModKeys);
+  const backKeySet = new Set(levers.backModKeys);
+
+  const actMods = db["44_cenario_atividades"].filter((a) => actKeySet.has(`${a.id_cenario}:${a.id_atividade}`));
+  const backMods = db["45_cenario_backlog"].filter((b) => backKeySet.has(`${b.id_cenario}:${b.id_item}`));
+
+  const exclIds = new Set(backMods.filter((b) => b.acao === "EXCLUIR").map((b) => b.id_item));
+  const inclMods = backMods.filter((b) => b.acao === "INCLUIR");
+  const seenIncl = new Set<string>();
+  const uniqueIncl = inclMods.filter((x) => {
+    if (seenIncl.has(x.id_item)) return false;
+    seenIncl.add(x.id_item);
+    return true;
+  });
+
+  const modBacklog = [
+    ...db["14_backlog_itens"].filter((b) => !exclIds.has(b.id_item)),
+    ...uniqueIncl.map((x) => ({
+      id_item: x.id_item,
+      id_epico: x.id_epico,
+      tipo_item: "HISTORIA",
+      titulo: x.titulo,
+      pontos: x.pontos,
+      prioridade_moscow: "MUST",
+      id_release: x.id_release,
+      origem: "MUDANCA_APROVADA",
+      status: "A_FAZER",
+    })),
+  ];
+
+  const rampRecs: { gain: number; rampSprints: number }[] = [];
+  if (levers.extraDevs > 0) rampRecs.push({ gain: levers.extraDevs * 3.2, rampSprints: 1 });
+  if (levers.extraQas > 0) rampRecs.push({ gain: levers.extraQas * 1.3, rampSprints: 1 });
+
+  const simAgile = computeAgileMetrics(db, statusDate, calH, modBacklog, rampRecs);
+  const simNet = computeNetwork(db, statusDate, calH, simAgile, { actMods });
+
+  const costTab44 = actMods.reduce((acc, a) => acc + num(a.custo_adicional_rs), 0);
+  const ptsIncl = uniqueIncl.reduce((acc, b) => acc + num(b.pontos), 0);
+  const ptsExcl = db["14_backlog_itens"]
+    .filter((b) => exclIds.has(b.id_item))
+    .reduce((acc, b) => acc + num(b.pontos), 0);
+  const costRec = (levers.extraDevs * 16128 + levers.extraQas * 13104) * levers.mesesReforco;
+
+  const entCenario =
+    baseEvm.entTotal +
+    costTab44 +
+    (ptsIncl - ptsExcl) * baseAgile.custoRealPorPonto +
+    costRec +
+    levers.invAdicional;
+
+  const custoAtraso = simNet.atrasoContratualDu * custoAtrasoDu;
+  const varBenPct = levers.varBeneficioPct / 100;
+  const varCop = levers.varCustoOpAnual;
+
+  const calDaysDelay = Math.max(0, calH.calendarDaysBetween(baseNet.terminoLbDate, simNet.forecastEndDate));
+  let mesesAtraso = calDaysDelay / 30.4;
+
+  if (levers.anteciparOnda1) {
+    const gat = simNet.activities.find((a) => a.id === "N05");
+    if (gat) {
+      const gatDelayDays = Math.max(0, calH.calendarDaysBetween(baseNet.terminoLbDate, gat.forecastEndDate));
+      mesesAtraso = 0.5 * (gatDelayDays / 30.4) + 0.5 * (calDaysDelay / 30.4);
+    }
+  }
+
+  let acum = 0;
+  let vpl = 0;
+  const fluxoAnual = db["02_caso_de_negocio"].map((row) => {
+    const ano = Number(row.ano);
+    let investimento = num(row.investimento_rs);
+    const beneficio = num(row.beneficio_bruto_rs) * (1 + varBenPct);
+    const custoOp = ano >= 1 ? num(row.custo_operacional_rs) + varCop : num(row.custo_operacional_rs);
+
+    if (ano === 0) {
+      investimento += entCenario - baseEvm.ontTotal;
+    }
+    let fluxoLiquido = beneficio - custoOp - investimento;
+    if (ano === 1) {
+      fluxoLiquido = fluxoLiquido * Math.max(0, 1 - mesesAtraso / 12);
+    }
+    acum += fluxoLiquido;
+    vpl += fluxoLiquido / Math.pow(1 + tma, ano);
+    return { ano, investimento, beneficio, custoOp, fluxoLiquido, fluxoAcumulado: acum };
+  });
+
+  let paybackAnos: number | null = null;
+  for (let i = 1; i < fluxoAnual.length; i++) {
+    if (fluxoAnual[i - 1].fluxoAcumulado < 0 && fluxoAnual[i].fluxoAcumulado >= 0) {
+      const prev = fluxoAnual[i - 1];
+      const curr = fluxoAnual[i];
+      paybackAnos = prev.ano + Math.abs(prev.fluxoAcumulado) / Math.max(1, curr.fluxoLiquido);
+      break;
+    }
+  }
+
+  const velFinal = baseAgile.velocidadeMedia + levers.extraDevs * 3.2 + levers.extraQas * 1.3;
+
+  return {
+    idKey: levers.label || "Simulação",
+    nome: levers.label || "Simulação Personalizada",
+    scenarioIds: levers.presetIds,
+    terminoPrevistoDate: simNet.forecastEndDate,
+    terminoPrevistoDu: simNet.forecastEndDu,
+    atrasoContratualDu: simNet.atrasoContratualDu,
+    mesesAtraso,
+    entCenario,
+    custoAtraso,
+    vpl,
+    paybackAnos,
+    resultadoLiquido: vpl - custoAtraso,
+    fluxoAnual,
+    criticalPath: simNet.criticalPathForecast,
+    oQueSePerde: "",
+    velFinal,
+    ptsIncl,
+    ptsExcl,
+    custoEquipeExtra: costRec,
+    custoRedeExtra: costTab44,
+  };
+}
+
+export function applyLeversToDatabase(baseDb: ProjectDatabase, levers: CustomScenarioLevers, statusDate: string): ProjectDatabase {
+  const next: ProjectDatabase = JSON.parse(JSON.stringify(baseDb));
+  const actKeySet = new Set(levers.actModKeys);
+  const backKeySet = new Set(levers.backModKeys);
+
+  const actMods = baseDb["44_cenario_atividades"].filter((a) => actKeySet.has(`${a.id_cenario}:${a.id_atividade}`));
+  const backMods = baseDb["45_cenario_backlog"].filter((b) => backKeySet.has(`${b.id_cenario}:${b.id_item}`));
+
+  // Apply backlog exclusions (mark WONT) and inclusions
+  const exclIds = new Set(backMods.filter((b) => b.acao === "EXCLUIR").map((b) => b.id_item));
+  for (const item of next["14_backlog_itens"]) {
+    if (exclIds.has(item.id_item)) {
+      item.prioridade_moscow = "WONT";
+    }
+  }
+  const existingIds = new Set(next["14_backlog_itens"].map((b) => b.id_item));
+  for (const inc of backMods.filter((b) => b.acao === "INCLUIR")) {
+    if (!existingIds.has(inc.id_item)) {
+      existingIds.add(inc.id_item);
+      next["14_backlog_itens"].push({
+        id_item: inc.id_item,
+        id_epico: inc.id_epico,
+        tipo_item: "HISTORIA",
+        titulo: inc.titulo,
+        historia_de_usuario: "",
+        pontos: inc.pontos,
+        prioridade_moscow: "MUST",
+        valor_de_negocio: "80",
+        ordem_no_backlog: String(next["14_backlog_itens"].length + 1),
+        id_release: inc.id_release,
+        origem: "MUDANCA_APROVADA",
+        id_mudanca: levers.label,
+        id_solicitante: "PI01",
+        data_criacao: statusDate,
+        status: "A_FAZER",
+        id_sprint_atual: "",
+        id_responsavel: "",
+        revisao_por_par: "",
+        data_inicio: "",
+        data_conclusao: "",
+      });
+    }
+  }
+
+  // Apply activity duration changes / exclusions / inclusions
+  for (const mod of actMods) {
+    if (mod.acao === "ALTERAR_DURACAO") {
+      const act = next["07_atividades"].find((a) => a.id_atividade === mod.id_atividade);
+      if (act) {
+        const d = mod.duracao_du;
+        act.duracao_otimista_du = d;
+        act.duracao_mais_provavel_du = d;
+        act.duracao_pessimista_du = d;
+      }
+    } else if (mod.acao === "EXCLUIR") {
+      const act = next["07_atividades"].find((a) => a.id_atividade === mod.id_atividade);
+      if (act) {
+        act.duracao_otimista_du = "0";
+        act.duracao_mais_provavel_du = "0";
+        act.duracao_pessimista_du = "0";
+      }
+    } else if (mod.acao === "INCLUIR") {
+      if (!next["07_atividades"].some((a) => a.id_atividade === mod.id_atividade)) {
+        next["07_atividades"].push({
+          id_atividade: mod.id_atividade,
+          codigo_eap: "1.5.1",
+          nome_atividade: mod.nome_atividade,
+          disciplina: mod.disciplina,
+          tipo_atividade: "ESTIMADA",
+          duracao_otimista_du: mod.duracao_du,
+          duracao_mais_provavel_du: mod.duracao_du,
+          duracao_pessimista_du: mod.duracao_du,
+          duracao_fixa_du: "",
+          id_responsavel: "P09",
+        });
+        if (mod.predecessoras) {
+          for (const p of mod.predecessoras.split(";").filter(Boolean)) {
+            const [pred, tipo, lag] = p.split(":");
+            next["08_dependencias"].push({
+              id_predecessora: pred,
+              id_sucessora: mod.id_atividade,
+              tipo_dependencia: tipo,
+              defasagem_du: lag,
+            });
+          }
+        }
+        if (mod.sucessoras) {
+          for (const s of mod.sucessoras.split(";").filter(Boolean)) {
+            const [succ, tipo, lag] = s.split(":");
+            next["08_dependencias"].push({
+              id_predecessora: mod.id_atividade,
+              id_sucessora: succ,
+              tipo_dependencia: tipo,
+              defasagem_du: lag,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  return next;
+}
+
 // ============================================================================
 // CONFERÊNCIA DOS 13 NÚMEROS DE CONTROLE DO DOSSIÊ
 // ============================================================================
