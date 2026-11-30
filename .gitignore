@@ -15,3 +15,12 @@ sistema/.env.*.local
 # Sistema operacional e editores
 .DS_Store
 *.log
+__pycache__/
+sistema/tsconfig.tsbuildinfo
+
+# Arquivos locais auxiliares (mantidos apenas na máquina local)
+scripts/doc_engine.py
+scripts/gerar_documentos.py
+analise_comite_mare_seguros.ipynb
+2026.11.16 - ENGN62 — Trabalho Final Sala de Guerra das Duas Trilhas.pdf
+G3 - Dossiê do grupo - Maré Seguros.docx
