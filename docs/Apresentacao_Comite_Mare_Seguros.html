@@ -166,8 +166,142 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 28px 56px 36px;
+      padding: 20px 56px 16px;
       overflow: hidden;
+      min-height: 0;
+    }
+
+    /* CONCLUSION FOOTER & PRESENTER SCRIPT DRAWER */
+    .conclusion-footer {
+      flex-shrink: 0;
+      padding: 10px 36px 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(5, 8, 15, 0.88);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      z-index: 25;
+    }
+
+    .conclusion-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .conclusion-tag {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #042f2e;
+      background: var(--teal);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .conclusion-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      line-height: 1.35;
+      white-space: normal;
+    }
+
+    .notes-btn {
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+
+    .notes-btn:hover,
+    .notes-btn.active {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: rgba(45, 212, 191, 0.1);
+    }
+
+    .notes-drawer {
+      position: fixed;
+      right: 36px;
+      bottom: 64px;
+      width: 440px;
+      max-width: calc(100vw - 72px);
+      background: rgba(10, 17, 30, 0.96);
+      border: 1px solid var(--border-hi);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(18px);
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      user-select: text;
+    }
+
+    .notes-drawer.open {
+      display: flex;
+      animation: slideEnter 0.25s var(--ease) forwards;
+    }
+
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    .notes-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+
+    .notes-list li {
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .notes-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--teal);
+      font-weight: 900;
+    }
+
+    .notes-transition {
+      margin-top: 2px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(45, 212, 191, 0.08);
+      border-left: 3px solid var(--teal);
+      font-size: 12.5px;
+      color: #f8fafc;
+      line-height: 1.4;
     }
 
     .slide {
@@ -443,7 +577,13 @@
       <span>MARÉ SEGUROS · GRUPO 3</span>
     </div>
 
+    <div class="speaker-pill" id="speakerPill">
+      <strong>Pessoa 1 · Abertura</strong>
+      <span class="time">0:00 – 0:30</span>
+    </div>
+
     <div class="top-right">
+      <button class="notes-btn" id="notesToggleBtn" onclick="toggleNotes()">Roteiro (N)</button>
       <button class="nav-btn" onclick="prevSlide()">←</button>
       <span class="slide-idx" id="slideCounter">1 / 12</span>
       <button class="nav-btn" onclick="nextSlide()">→</button>
@@ -1319,6 +1459,22 @@
 
   </main>
 
+  <footer class="conclusion-footer">
+    <div class="conclusion-inner">
+      <span class="conclusion-tag">Conclusão</span>
+      <span class="conclusion-text" id="slideConclusionText"></span>
+    </div>
+  </footer>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-label="Roteiro do Apresentador">
+    <div class="notes-header">
+      <span id="notesSpeakerLabel">Roteiro de Fala</span>
+      <button class="notes-btn" style="padding:2px 9px; font-size:11px;" onclick="toggleNotes()">Fechar (N)</button>
+    </div>
+    <ul class="notes-list" id="notesBullets"></ul>
+    <div class="notes-transition" id="notesTransition"></div>
+  </aside>
+
   <script>
     const slides = Array.from(document.querySelectorAll(".slide"));
     let currentSlide = 0;
@@ -1350,12 +1506,129 @@
       });
     }
 
+    const slideGuides = [
+      {
+        conclusion: "Projeto híbrido de R$ 3,02M (62% preditivo, 38% ágil) com prazo contratual em 22/01/27 e multa de R$ 5,4 mil/dia útil.",
+        bullets: [
+          "Contextualize: estamos na Sala de Guerra em 13/11/2026 avaliando o projeto Aviso de Sinistro por Foto da Maré Seguros.",
+          "Explique a arquitetura híbrida: 6 entregas preditivas (39 atividades) integradas a 3 releases ágeis (134 histórias) com orçamento base de R$ 3,02M."
+        ],
+        transition: "Transição: \"Antes de detalhar os dados, vamos direto às 3 respostas que o Comitê pediu.\""
+      },
+      {
+        conclusion: "Manter o rumo atual (C1) gera prejuízo líquido de -R$ 142,2 mil; aprovar a 2ª cidade (C4) multiplica o VPL por 6× (R$ 186,6k).",
+        bullets: [
+          "No Rumo Atual (C1): o projeto atrasa 32 du (11/03/27), estoura +R$ 1,01M (IDC 0,75) e fecha negativo após a multa de R$ 172,8 mil.",
+          "Clique em \"★ Decisão Recomendada (C4)\": mesmo investindo +R$ 210,3k e +12 du na 2ª cidade, o VPL salta para R$ 186,6k e o payback cai para 4,40 anos."
+        ],
+        transition: "Transição: \"Vamos ver agora como as duas trilhas se conectam e onde está o gargalo.\""
+      },
+      {
+        conclusion: "4 das 6 entregas preditivas estão 100% concluídas, mas a entrega 1.6 (Operação) está travada aguardando a Release 2 ágil.",
+        bullets: [
+          "Mostre que a frente preditiva avançou nas entregas 1.1 a 1.4, embora a entrega 1.2 (SUSEP/IA) tenha estourado o orçamento (IDC 0,53).",
+          "Destaque o acoplamento: a Release 1 liberou o Piloto em 24/07, mas agora a Release 2 trava o início da etapa 1.6 (Testes Finais e Operação)."
+        ],
+        transition: "Transição: \"Passo para a Pessoa 2 explicar por que a Release 2 empurra o término para depois do contrato.\""
+      },
+      {
+        conclusion: "Com a Release 2 fechando em 11/12/26 (+30 du) e mais 60 du finais no preditivo, o término vai para 11/03/27 (+32 du de multa).",
+        bullets: [
+          "Alterne entre \"1. Plano Original\", \"2. Situação Atual\" e \"3. Com Compressão\" para mostrar o deslocamento da barra crítica.",
+          "Explique a trava: após a Release 2 fechar em 11/12/26, ainda são obrigatórios 27 du de Testes/Go-Live e 33 du de Operação Assistida."
+        ],
+        transition: "Transição: \"Mesmo comprimindo o preditivo, o atraso não zera sozinho — vamos ver por que a Release 2 atrasou.\""
+      },
+      {
+        conclusion: "Excesso de tarefas simultâneas (WIP 5,6) e 26,2% de retrabalho derrubaram a S15 para 9 de 34 pts; limitar WIP ≤ 3 destrava a R2.",
+        bullets: [
+          "Aponte a queda na Sprint S15: apenas 9 pontos entregues de 34 planejados, puxando a média das últimas 5 sprints para 16,0 pts/sprint.",
+          "Conecte à Lei de Little: 5,6 itens abertos ao mesmo tempo alongam o ciclo para 7,8 dias e fazem 1 em cada 4 entregas voltar para correção."
+        ],
+        transition: "Transição: \"Esse atraso também cobrou seu preço no caixa — a Pessoa 3 apresenta a Curva S.\""
+      },
+      {
+        conclusion: "Já gastamos R$ 3,004M para entregar R$ 2,249M (IDC 0,749); sem correção, o custo final sobe para R$ 4,04M (+R$ 1,01M).",
+        bullets: [
+          "Destaque os números de 13/11 na Curva S: Gasto Real de R$ 3,004M, Valor Agregado de R$ 2,249M e desvio acumulado de -R$ 754,4 mil.",
+          "Mostre a urgência: restam apenas R$ 17,8k de saldo no orçamento original para R$ 772k de escopo pendente (IDPT = 43,47)."
+        ],
+        transition: "Transição: \"Mas de onde veio exatamente esse desvio de R$ 754,4 mil até hoje? É o que vemos agora.\""
+      },
+      {
+        conclusion: "Três fontes explicam 100% do desvio até hoje: Frente Ágil (-R$ 304,9k), Entrega 1.2 IA/SUSEP (-R$ 292,9k) e Campo/HE (-R$ 156,7k).",
+        bullets: [
+          "Leia os três blocos: Frente Ágil (40% do desvio, -R$ 304,9k) e Entrega 1.2 IA/SUSEP (39%, -R$ 292,9k e IDC 0,53) concentram quase 80% do rombo.",
+          "Os 21% restantes (-R$ 156,7k) vêm de hardware/piloto, +41% de horas extras e produtividade em campo/IA abaixo da meta (IP 0,64)."
+        ],
+        transition: "Transição: \"A Pessoa 4 mostra agora as falhas de governança e contratos que geraram esses estouros.\""
+      },
+      {
+        conclusion: "9 pedidos diretos drenaram 2,2 sprints (R$ 130,2k sem VA) e o contrato Tempo & Material da VisionAI estourou +160% (+R$ 183,9k).",
+        bullets: [
+          "Use as abas \"P3 · Escopo Informal\", \"P4-A · Fornecedores\" e \"P4-B · Decisões Travadas\" para mostrar cada evidência.",
+          "Contraste os contratos: Baluarte (Preço Fixo) teve R$ 0 de desvio, enquanto VisionAI (Tempo & Material) saltou de R$ 115k para R$ 298,9k."
+        ],
+        transition: "Transição: \"E quanto aos riscos que ainda estão abertos? Será que a reserva financeira aguenta?\""
+      },
+      {
+        conclusion: "A reserva de R$ 73,0 mil cobre os R$ 37,9 mil de riscos ainda abertos (52% de uso) e deixa +R$ 35.130 de saldo livre.",
+        bullets: [
+          "Explique a evolução: na linha de base havia déficit (VME R$ 116,3k > R$ 73k), mas parte dos riscos já ocorreu ou foi mitigada.",
+          "Em 13/11, o VME aberto caiu para R$ 37,9k — portanto, a reserva de R$ 73k cobre os riscos pendentes com folga, sem exigir aporte extra."
+        ],
+        transition: "Transição: \"Com prazo, custo, contratos e riscos fechados, a Pessoa 5 traz a decisão final do simulador.\""
+      },
+      {
+        conclusion: "Entre os 6 cenários (12% a.a.), C4 (2ª Cidade) é o único que maximiza o retorno: VPL de R$ 186.640 (6× C1) e payback de 4,40 anos.",
+        bullets: [
+          "Compare rapidamente com os botões C1–C6 se o Comitê perguntar, mantendo o destaque em ★ C4 · 2ª Cidade.",
+          "Mostre a lógica: investir +R$ 67,1k em operação/kits e +24 pts no app destrava +R$ 4,17M de fluxo acumulado até o Ano 7."
+        ],
+        transition: "Transição: \"Para fechar, resumimos os 6 achados com dono e as 3 decisões que recomendamos aprovar agora.\""
+      },
+      {
+        conclusion: "Cada desvio já tem métrica, ação corretiva e dono nominal — do limite de WIP ≤ 3 ao teto fixo da VisionAI e trava de escopo.",
+        bullets: [
+          "Não leia linha por linha: reforce que nenhum problema está solto — todos têm impacto quantificado e responsável definido.",
+          "Destaque o trio imediato: WIP ≤ 3 (Scrum Master), teto na VisionAI (Gerente) e bloqueio de pedidos diretos (PO)."
+        ],
+        transition: "Transição: \"Por fim, estas são as 3 deliberações que pedimos ao Comitê neste exato momento.\""
+      },
+      {
+        conclusion: "Aprovar C4 (VPL R$ 186,6k), travar VisionAI e pedidos informais hoje, e limitar WIP ≤ 3 com desbloqueio em 48h para salvar R2 em 11/12.",
+        bullets: [
+          "Peça aprovação nos 3 eixos: 1) Estratégia (aprovar expansão C4), 2) Custo & Escopo (teto VisionAI + zero pedidos sem aprovação) e 3) Operação 48h (WIP ≤ 3).",
+          "Feche com firmeza: \"Com essas 3 decisões hoje, estancamos o estouro de caixa e levamos o projeto a VPL positivo de R$ 186,6 mil. Obrigado!\""
+        ],
+        transition: "Encerramento: \"Ficamos à disposição do Comitê para perguntas.\""
+      }
+    ];
+
+    let notesOpen = false;
+    function toggleNotes() {
+      notesOpen = !notesOpen;
+      document.getElementById("notesDrawer").classList.toggle("open", notesOpen);
+      document.getElementById("notesToggleBtn").classList.toggle("active", notesOpen);
+    }
+
     function renderSlide() {
       slides.forEach((s, idx) => {
         const isAct = idx === currentSlide;
         s.classList.toggle("active", isAct);
         if (isAct) triggerSlideAnimations(s);
       });
+      const activeSlide = slides[currentSlide];
+      const speaker = activeSlide.dataset.speaker || "";
+      const timeWin = activeSlide.dataset.time || "";
+      document.getElementById("speakerPill").innerHTML = `<strong>${speaker}</strong><span class="time">${timeWin}</span>`;
+
+      const guide = slideGuides[currentSlide] || { conclusion: "", bullets: [], transition: "" };
+      document.getElementById("slideConclusionText").textContent = guide.conclusion;
+      document.getElementById("notesSpeakerLabel").textContent = `${speaker} · ${timeWin}`;
+      document.getElementById("notesBullets").innerHTML = guide.bullets.map((b) => `<li>${b}</li>`).join("");
+      document.getElementById("notesTransition").textContent = guide.transition;
+
       document.getElementById("slideCounter").textContent = (currentSlide + 1) + " / " + slides.length;
       document.getElementById("progressBar").style.width = (((currentSlide + 1) / slides.length) * 100) + "%";
     }
@@ -1381,6 +1654,9 @@
       } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
         e.preventDefault();
         prevSlide();
+      } else if (e.key === "n" || e.key === "N") {
+        e.preventDefault();
+        toggleNotes();
       }
     });
 
