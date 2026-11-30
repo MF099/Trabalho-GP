@@ -748,7 +748,7 @@
         <div class="card">
           <div class="card-label">
             <span>PONTOS ENTREGUES POR SPRINT (S07 A S15)</span>
-            <span class="c-amber">Média Móvel (5 sp) = 16,0 pts/sp</span>
+            <span class="c-amber">Média (5 sprints) = 16,0 pts/sp</span>
           </div>
           <svg viewBox="0 0 560 250" style="width:100%; height:100%; overflow:visible;">
             <line x1="35" y1="30" x2="540" y2="30" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4,4" />
@@ -843,7 +843,7 @@
         <div class="card">
           <div class="card-label">
             <span>CURVA S ACUMULADA (FEV/26 A NOV/26 · R$ MIL)</span>
-            <span class="c-rose">Boca de jacaré CR × VA = −R$ 754,4 mil</span>
+            <span class="c-rose">Desvio Gasto Real × Entregue = −R$ 754,4 mil</span>
           </div>
           <svg viewBox="0 0 560 255" style="width:100%; height:100%; overflow:visible;">
             <line x1="45" y1="25" x2="530" y2="25" stroke="rgba(148,163,184,0.15)" stroke-dasharray="4,4" />
@@ -1037,7 +1037,7 @@
         <div class="card">
           <div class="card-label">
             <span>JURÍDICO E LOGÍSTICA</span>
-            <span class="pill pill-amber">T&M / UNITÁRIO</span>
+            <span class="pill pill-amber">POR HORA / UNITÁRIO</span>
           </div>
           <div class="big-num c-amber">+R$ 7,1 k</div>
           <div class="short-caption">Moura Dantas (horas extras) e TransAtlântica (reentregas)</div>
@@ -1138,14 +1138,14 @@
     <section class="slide" data-speaker="Pessoa 5 · Pergunta 6 (Simulador C1–C6)" data-time="8:45 – 10:00">
       <div class="s-top">
         <div>
-          <span class="kicker">PERGUNTA 6 · SIMULAÇÃO FINANCEIRA DOS 6 CENÁRIOS (TMA 12% A.A.)</span>
+          <span class="kicker">PERGUNTA 6 · SIMULAÇÃO FINANCEIRA DOS 6 CENÁRIOS (TAXA 12% AO ANO)</span>
           <h1>C4 Multiplica o VPL por 6× e Maximiza o Caixa</h1>
         </div>
         <div class="seg-group">
           <button class="seg-btn" id="scBtn_C1" onclick="setScenarioSlide('C1')">C1 · Manter</button>
           <button class="seg-btn" id="scBtn_C2" onclick="setScenarioSlide('C2')">C2 · Acelerar</button>
           <button class="seg-btn" id="scBtn_C3" onclick="setScenarioSlide('C3')">C3 · Cortar</button>
-          <button class="seg-btn active" id="scBtn_C4" onclick="setScenarioSlide('C4')">★ C4 · 2ª Praça</button>
+          <button class="seg-btn active" id="scBtn_C4" onclick="setScenarioSlide('C4')">★ C4 · 2ª Cidade</button>
           <button class="seg-btn" id="scBtn_C5" onclick="setScenarioSlide('C5')">C5 · IA Pronta</button>
           <button class="seg-btn" id="scBtn_C6" onclick="setScenarioSlide('C6')">C6 · Ondas</button>
           <button class="seg-btn" id="scBtn_C2+C4" onclick="setScenarioSlide('C2+C4')">C2+C4</button>
@@ -1188,7 +1188,7 @@
               points="55,205 121,199 187,180 253,154 319,126 385,99 451,70 517,40" />
           </svg>
           <div style="margin-top:8px; background:rgba(8,14,26,0.9); border:1px solid var(--border); border-left:3px solid var(--teal); border-radius:10px; padding:10px 14px; font-size:13px; color:#e2e8f0;" id="scWhatBox">
-            <strong class="c-teal">O que é feito em C4:</strong> Implanta operação, distribuição de kits e treinamento em uma 2ª praça (+R$ 67,1k) e inclui 4 novas histórias no app (+24 pts).
+            <strong class="c-teal">O que é feito em C4:</strong> Implanta operação, distribuição de kits e treinamento em uma 2ª cidade (+R$ 67,1k) e inclui 4 novas histórias no app (+24 pts).
           </div>
         </div>
 
@@ -1196,7 +1196,7 @@
         <div style="display:flex; flex-direction:column; gap:14px;">
           <div class="card glow-teal" id="scCardVpl" style="flex:1; padding:16px 22px;">
             <div class="card-label">
-              <span>VPL (TMA 12%) & PAYBACK</span>
+              <span>VPL (12% a.a.) & PAYBACK</span>
               <span class="pill pill-emerald" id="scBadge">★ Recomendado</span>
             </div>
             <div class="big-num c-emerald" id="scVpl" style="font-size:42px; margin:4px 0;">R$ 186.640</div>
@@ -1206,7 +1206,7 @@
           <div class="card" style="flex:1; padding:16px 22px;">
             <div class="card-label">TÉRMINO & CUSTO FINAL (ENT)</div>
             <div class="big-num c-white" id="scTerm" style="font-size:36px; margin:4px 0;">30/03/27 <span style="font-size:22px; color:var(--amber);">· R$ 4,25M</span></div>
-            <div class="short-caption" id="scMulta">Atraso: 44 du (Multa R$ 237,6k absorvida pela 2ª praça)</div>
+            <div class="short-caption" id="scMulta">Atraso: 44 du (Multa R$ 237,6k absorvida pela 2ª cidade)</div>
           </div>
 
           <div class="card" style="flex:1; padding:16px 22px;">
@@ -1234,13 +1234,13 @@
         <div class="card" style="padding:18px 22px;">
           <div class="card-label"><span>1 · RELEASE 2</span><span class="pill pill-amber">Scrum Master</span></div>
           <div class="big-num c-amber" style="font-size:42px;">+32 du</div>
-          <div class="short-caption">WIP alto (5,6) → Limitar WIP a 3 e destravar Sprint 16</div>
+          <div class="short-caption">5,6 itens por vez → Limitar WIP a 3 e destravar Sprint 16</div>
         </div>
 
         <div class="card glow-rose" style="padding:18px 22px;">
           <div class="card-label"><span>2 · VISIONAI (IA)</span><span class="pill pill-rose">Gerente</span></div>
           <div class="big-num c-rose" style="font-size:42px;">+R$ 183,9 k</div>
-          <div class="short-caption">Estouro de +160% em T&M → Impor teto fixo imediato</div>
+          <div class="short-caption">Estouro de +160% (contrato por hora) → Impor teto fixo imediato</div>
         </div>
 
         <div class="card glow-rose" style="padding:18px 22px;">
@@ -1264,7 +1264,7 @@
         <div class="card glow-teal" style="padding:18px 22px;">
           <div class="card-label"><span>6 · 2ª PRAÇA (C4)</span><span class="pill pill-emerald">Comitê</span></div>
           <div class="big-num c-emerald" style="font-size:42px;">6× VPL</div>
-          <div class="short-caption">Aprovar 2ª praça → VPL sobe para R$ 186,6 mil</div>
+          <div class="short-caption">Aprovar 2ª cidade → VPL sobe para R$ 186,6 mil</div>
         </div>
       </div>
     </section>
@@ -1286,7 +1286,7 @@
           <div class="card-label"><span>DECISÃO 1 · ESTRATÉGIA</span><span class="pill pill-emerald">Comitê</span></div>
           <div>
             <div class="big-num c-teal" style="font-size:48px;">Aprovar C4</div>
-            <div class="short-caption" style="font-size:15px; color:#fff; margin-top:6px;">Expandir para a 2ª Praça</div>
+            <div class="short-caption" style="font-size:15px; color:#fff; margin-top:6px;">Expandir para a 2ª Cidade</div>
           </div>
           <div class="short-caption">
             VPL salta para <strong>R$ 186.640 (6×)</strong>, payback cai para <strong>4,40 anos</strong> e resultado melhora em <strong>+R$ 91,2 mil</strong>.
@@ -1307,8 +1307,8 @@
         <div class="card">
           <div class="card-label"><span>DECISÃO 3 · OPERAÇÃO (48H)</span><span class="pill pill-amber">Time Ágil</span></div>
           <div>
-            <div class="big-num c-amber" style="font-size:48px;">WIP ≤ 3</div>
-            <div class="short-caption" style="font-size:15px; color:#fff; margin-top:6px;">Destravar Release 2 na Sprint 16</div>
+            <div class="big-num c-amber" style="font-size:48px;">Máx. 3/vez</div>
+            <div class="short-caption" style="font-size:15px; color:#fff; margin-top:6px;">Limitar tarefas simultâneas (WIP ≤ 3)</div>
           </div>
           <div class="short-caption">
             Resolver os 3 bloqueios abertos (acompanhamento, ranking e vidros) em 48h para garantir a Release 2 em 11/12/2026.
@@ -1438,13 +1438,13 @@
         document.getElementById("s2Res").textContent = "-R$ 142,2 mil";
       } else {
         c3.classList.add("glow-teal");
-        document.getElementById("s2Pill1").textContent = "+44 du (c/ 2ª Praça)";
+        document.getElementById("s2Pill1").textContent = "+44 du (c/ 2ª Cidade)";
         document.getElementById("s2Val1").textContent = "30/03/27";
-        document.getElementById("s2Sub1").textContent = "272 dias úteis (+12 du p/ implantar 2ª praça)";
+        document.getElementById("s2Sub1").textContent = "272 dias úteis (+12 du p/ implantar 2ª cidade)";
         document.getElementById("s2Multa").textContent = "R$ 237,6 mil";
         document.getElementById("s2Pill2").textContent = "+40,5% (c/ Aditivo C4)";
         document.getElementById("s2Val2").textContent = "R$ 4,25 M";
-        document.getElementById("s2Sub2").textContent = "Inclui +R$ 210,3k de expansão da 2ª praça";
+        document.getElementById("s2Sub2").textContent = "Inclui +R$ 210,3k de expansão da 2ª cidade";
         document.getElementById("s2Idc").textContent = "0,75 (Histórico 13/11)";
         document.getElementById("s2Pill3").className = "pill pill-emerald";
         document.getElementById("s2Pill3").textContent = "★ VPL 6× Maior";
@@ -1606,12 +1606,12 @@
         color: "#2dd4bf",
         label: "★ C4 (+R$ 4.166k) vs. Base C1 (+R$ 3.711k)",
         badge: "★ Recomendado (6× VPL)",
-        what: '<strong class="c-teal">O que é feito em C4:</strong> Implanta operação, distribuição de kits e treinamento em uma 2ª praça (+R$ 67,1k) e inclui 4 novas histórias no app (+24 pts).',
+        what: '<strong class="c-teal">O que é feito em C4:</strong> Implanta operação, distribuição de kits e treinamento em uma 2ª cidade (+R$ 67,1k) e inclui 4 novas histórias no app (+24 pts).',
         vpl: "R$ 186.640",
         vplCls: "big-num c-emerald",
         payback: "Payback descontado: 4,40 anos (6× o VPL de C1)",
         term: '30/03/27 <span style="font-size:22px; color:var(--amber);">· R$ 4,25M</span>',
-        multa: "Atraso: 44 du (Multa R$ 237,6k absorvida pela 2ª praça)",
+        multa: "Atraso: 44 du (Multa R$ 237,6k absorvida pela 2ª cidade)",
         res: "-R$ 50.960",
         resCls: "big-num c-teal",
         trade: "Melhora de +R$ 91,2 mil no resultado líquido frente a C1"
@@ -1636,7 +1636,7 @@
         color: "#38bdf8",
         label: "C6 (+R$ 3.717k) vs. Base C1",
         badge: "Mitigação em Ondas",
-        what: '<strong class="c-sky">O que é feito em C6:</strong> Antecipa a entrada em operação na praça piloto logo após a Release 2 (1ª onda), trazendo 20% da receita do Ano 1 antes.',
+        what: '<strong class="c-sky">O que é feito em C6:</strong> Antecipa a entrada em operação na cidade piloto (Salvador) logo após a Release 2 (1ª onda), trazendo 20% da receita do Ano 1 antes.',
         vpl: "R$ 32.023",
         vplCls: "big-num c-sky",
         payback: "Payback: 4,49 anos (Antecipa 20% do Ano 1)",
@@ -1651,7 +1651,7 @@
         color: "#a78bfa",
         label: "Combinação C2+C4 (+R$ 3.976k) vs. Base C1",
         badge: "Teste de Combinação",
-        what: '<strong style="color:#a78bfa;">O que é feito em C2+C4:</strong> Combina a expansão para a 2ª praça (C4) com a compressão de atividades e o reforço de +2 Devs e +1 QA (C2).',
+        what: '<strong style="color:#a78bfa;">O que é feito em C2+C4:</strong> Combina a expansão para a 2ª cidade (C4) com a compressão de atividades e o reforço de +2 Devs e +1 QA (C2).',
         vpl: "-R$ 6.076",
         vplCls: "big-num c-amber",
         payback: "Payback: 4,53 anos",
