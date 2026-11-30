@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maré Seguros · Comitê Diretor (Grupo 3 — ENGN62)</title>
+  <style>
+    :root {
+      --bg: #05080f;
+      --card: rgba(14, 22, 36, 0.72);
+      --card-solid: #0d1524;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-hi: rgba(45, 212, 191, 0.45);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #2dd4bf;
+      --sky: #38bdf8;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --emerald: #34d399;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 80% 15%, rgba(45, 212, 191, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+        var(--bg);
+      color: var(--text);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* MINIMAL TOPBAR */
+    header {
+      height: 54px;
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(5, 8, 15, 0.75);
+      backdrop-filter: blur(12px);
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 12px var(--teal);
+      animation: pulseDot 2.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .speaker-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .speaker-pill strong { color: var(--text); font-weight: 700; }
+    .speaker-pill span.time { color: var(--teal); font-family: ui-monospace, SFMono-Regular, monospace; }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 13px;
+    }
+
+    .timer-pill button {
+      background: none;
+      border: none;
+      color: var(--teal);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-btn {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s var(--ease);
+    }
+
+    .nav-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+      transform: scale(1.06);
+    }
+
+    .slide-idx {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 46px;
+      text-align: center;
+    }
+
+    .progress-bar {
+      height: 2px;
+      background: rgba(255, 255, 255, 0.05);
+      width: 100%;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--sky));
+      width: 8.33%;
+      transition: width 0.45s var(--ease);
+      box-shadow: 0 0 12px var(--teal);
+    }
+
+    /* SLIDES STAGE */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 56px 36px;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1240px;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .slide.active {
+      display: flex;
+      animation: slideEnter 0.55s var(--ease) forwards;
+    }
+
+    @keyframes slideEnter {
+      from { opacity: 0; transform: translateY(18px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* HEADER OF SLIDE */
+    .s-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: #fff;
+    }
+
+    /* INTERACTIVE SEGMENTED CONTROLS */
+    .seg-group {
+      display: inline-flex;
+      background: #090f1a;
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s var(--ease);
+    }
+
+    .seg-btn:hover { color: var(--text); }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.22), rgba(56, 189, 248, 0.18));
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.5);
+    }
+
+    /* BENTO CARDS */
+    .bento-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      flex: 1;
+    }
+
+    .bento-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .bento-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 22px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+    }
+
+    .card.glow-teal {
+      border-color: rgba(45, 212, 191, 0.45);
+      box-shadow: 0 20px 50px -20px rgba(45, 212, 191, 0.22);
+    }
+
+    .card.glow-rose {
+      border-color: rgba(251, 113, 133, 0.4);
+      box-shadow: 0 20px 50px -20px rgba(251, 113, 133, 0.18);
+    }
+
+    .card-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .big-num {
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      margin: 10px 0;
+      transition: color 0.3s var(--ease);
+    }
+
+    .med-num {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .short-caption {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .pill-rose { background: rgba(251, 113, 133, 0.16); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.35); }
+    .pill-amber { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .pill-emerald { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .pill-sky { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    .c-teal { color: var(--teal); }
+    .c-sky { color: var(--sky); }
+    .c-amber { color: var(--amber); }
+    .c-rose { color: var(--rose); }
+    .c-emerald { color: var(--emerald); }
+    .c-white { color: #fff; }
+
+    /* ANIMATED BARS */
+    .anim-bar-track {
+      height: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .anim-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 1.1s var(--ease), background-color 0.4s ease;
+    }
+
+    /* ANIMATED SVG LINE */
+    .draw-path {
+      stroke-dasharray: 1200;
+      stroke-dashoffset: 1200;
+      animation: drawLine 1.5s var(--ease) forwards;
+    }
+
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* SVG BAR GROW UP */
+    .svg-bar {
+      transform-box: fill-box;
+      transform-origin: bottom;
+      animation: growUp 0.95s var(--ease) forwards;
+    }
+
+    @keyframes growUp {
+      from { transform: scaleY(0); opacity: 0; }
+      to { transform: scaleY(1); opacity: 0.9; }
+    }
+
+    .pulse-ring {
+      animation: pulseGlow 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 0px rgba(251, 113, 133, 0)); }
+      50% { filter: drop-shadow(0 0 12px rgba(251, 113, 133, 0.75)); }
+    }
+
+    /* TIMELINE BLOCKS FOR SLIDE 4 */
+    .tl-stage {
+      position: relative;
+      height: 190px;
+      background: rgba(5, 10, 18, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    .tl-block {
+      position: absolute;
+      height: 54px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 14px;
+      font-weight: 700;
+      font-size: 13px;
+      transition: left 0.85s var(--ease), width 0.85s var(--ease), background 0.4s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    /* KANBAN FLOW DOTS */
+    .flow-particle {
+      animation: moveParticle 2.6s infinite linear;
+    }
+    @keyframes moveParticle {
+      0% { transform: translateX(0); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateX(110px); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>MARÉ SEGUROS · GRUPO 3</span>
+    </div>
+
+    <div class="top-right">
+      <button class="nav-btn" onclick="prevSlide()">←</button>
+      <span class="slide-idx" id="slideCounter">1 / 12</span>
+      <button class="nav-btn" onclick="nextSlide()">→</button>
+    </div>
+  </header>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressBar"></div>
+  </div>
+
+  <main>
+
+    <!-- ================================================================= -->
+    <!-- SLIDE 1: CAPA MINIMALISTA (PESSOA 1)                              -->
+    <!-- ================================================================= -->
+    <section class="slide active" data-speaker="Pessoa 1 · Abertura" data-time="0:00 – 0:30">
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:18px;">
+        <span class="pill pill-sky" style="font-size:12px; padding:6px 16px;">SALA DE GUERRA DAS DUAS TRILHAS · STATUS 13/11/2026</span>
+        <h1 style="font-size:64px; max-width:920px; line-height:1.05;">
+          Aviso de Sinistro por Foto<br>
+          <span class="c-teal">Maré Seguros</span>
+        </h1>
+        <p class="short-caption" style="font-size:18px; max-width:580px;">
+          Duas trilhas integradas. Seis perguntas do Comitê Diretor. Uma decisão.
+        </p>
+      </div>
+
+      <div class="bento-4">
+        <div class="card" style="padding:20px;">
+          <div class="card-label">ORÇAMENTO (ONT)</div>
+          <div class="med-num c-white" style="margin-top:8px;">R$ 3,02 M</div>
+          <div class="short-caption">Preditivo + Ágil</div>
+        </div>
+        <div class="card" style="padding:20px;">
+          <div class="card-label">PRAZO CONTRATUAL</div>
+          <div class="med-num c-amber" style="margin-top:8px;">22/01/27</div>
+          <div class="short-caption">Multa R$ 5,4 mil/du</div>
+        </div>
+        <div class="card" style="padding:20px;">
+          <div class="card-label">FRENTE PREDITIVA (62% DO ONT)</div>
+          <div class="med-num c-sky" style="margin-top:8px;">R$ 1,86 M</div>
+          <div class="short-caption">6 Entregas · 39 Atividades CPM</div>
+        </div>
+        <div class="card" style="padding:20px;">
+          <div class="card-label">FRENTE ÁGIL (38% DO ONT)</div>
+          <div class="med-num c-teal" style="margin-top:8px;">R$ 1,16 M</div>
+          <div class="short-caption">3 Releases · 134 Histórias</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SLIDE 2: A CONCLUSÃO ANTES DA ANÁLISE (PESSOA 1)                  -->
+    <!-- ================================================================= -->
+    <section class="slide" data-speaker="Pessoa 1 · Conclusão Antes da Análise" data-time="0:30 – 1:25">
+      <div class="s-top">
+        <div>
+          <span class="kicker">A CONCLUSÃO VEM ANTES DA ANÁLISE</span>
+          <h1>As 3 Respostas Diretas ao Comitê</h1>
+        </div>
+        <div class="seg-group">
+          <button class="seg-btn active" id="s2BtnC1" onclick="setSlide2('C1')">Rumo Atual (C1)</button>
+          <button class="seg-btn" id="s2BtnC4" onclick="setSlide2('C4')">★ Decisão Recomendada (C4)</button>
+        </div>
+      </div>
+
+      <div class="bento-3">
+        <!-- Card 1: Quando termina -->
+        <div class="card" id="s2Card1">
+          <div class="card-label">
+            <span>1. QUANDO TERMINA?</span>
+            <span class="pill pill-amber" id="s2Pill1">+32 du atraso</span>
+          </div>
+          <div>
+            <div class="big-num c-amber" id="s2Val1">11/03/27</div>
+            <div class="short-caption" id="s2Sub1">260 dias úteis (Contrato: 22/01/27)</div>
+          </div>
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div class="card-label">MULTA CONTRATUAL</div>
+            <div class="med-num c-rose" id="s2Multa" style="font-size:28px; margin-top:4px;">R$ 172,8 mil</div>
+          </div>
+        </div>
+
+        <!-- Card 2: Quanto custa -->
+        <div class="card glow-rose" id="s2Card2">
+          <div class="card-label">
+            <span>2. QUANTO VAI CUSTAR?</span>
+            <span class="pill pill-rose" id="s2Pill2">+33,5% vs ONT</span>
+          </div>
+          <div>
+            <div class="big-num c-rose" id="s2Val2">R$ 4,04 M</div>
+            <div class="short-caption" id="s2Sub2">Estouro de +R$ 1,01 milhão</div>
+          </div>
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div class="card-label">EFICIÊNCIA DE CUSTO (IDC)</div>
+            <div class="med-num c-white" id="s2Idc" style="font-size:28px; margin-top:4px;">0,75</div>
+          </div>
+        </div>
+
+        <!-- Card 3: O que decidir -->
+        <div class="card" id="s2Card3">
+          <div class="card-label">
+            <span>3. RETORNO (VPL 12%)</span>
+            <span class="pill pill-rose" id="s2Pill3">Prejuízo Líquido</span>
+          </div>
+          <div>
+            <div class="big-num c-teal" id="s2Val3">R$ 30,6 k</div>
+            <div class="short-caption" id="s2Sub3">Payback: 4,50 anos</div>
+          </div>
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div class="card-label">RESULTADO LÍQUIDO PÓS-MULTA</div>
+            <div class="med-num c-rose" id="s2Res" style="font-size:28px; margin-top:4px;">-R$ 142,2 mil</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SLIDE 3: PANORAMA DAS DUAS TRILHAS (PESSOA 1)                     -->
+    <!-- ================================================================= -->
+    <section class="slide" data-speaker="Pessoa 1 · Panorama das Duas Trilhas" data-time="1:25 – 2:00">
+      <div class="s-top">
+        <div>
+          <span class="kicker">ARQUITETURA HÍBRIDA · 62% PREDITIVO (R$ 1,86M) VS. 38% ÁGIL (R$ 1,16M)</span>
+          <h1>As 6 Entregas Preditivas e a Interface com as 3 Releases</h1>
+        </div>
+        <span class="pill pill-sky">Frente Preditiva representa 64% do gasto real (R$ 1,92M)</span>
+      </div>
+
+      <div class="bento-2">
+        <!-- All 6 Predictive Deliveries individually animated -->
+        <div class="card" style="justify-content:space-between; padding:20px 24px;">
+          <div class="card-label">
+            <span>FRENTE PREDITIVA · AS 6 ENTREGAS DA EAP (39 ATIVIDADES · R$ 1.860.556)</span>
+            <span class="c-sky">IDC Preditivo = 0,77</span>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:4px;">
+              <span>1.1 · Descoberta e Infraestrutura (R$ 143k)</span>
+              <span class="c-emerald">100% concluído · IDC 0,98</span>
+            </div>
+            <div class="anim-bar-track" style="height:10px;"><div class="anim-bar-fill" data-w="100%" style="background:var(--emerald);"></div></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:4px;">
+              <span>1.2 · Conformidade SUSEP, Jurídico e Parcerias de IA (R$ 334k)</span>
+              <span class="c-rose">100% concluído · Gasto R$ 627k (IDC 0,53)</span>
+            </div>
+            <div class="anim-bar-track" style="height:10px;"><div class="anim-bar-fill" data-w="100%" style="background:var(--rose);"></div></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:4px;">
+              <span>1.3 · Hardware e Distribuição dos 40 Kits de Vistoria (R$ 494k)</span>
+              <span class="c-emerald">100% concluído · Gasto R$ 575k (IDC 0,86)</span>
+            </div>
+            <div class="anim-bar-track" style="height:10px;"><div class="anim-bar-fill" data-w="100%" style="background:var(--emerald);"></div></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:4px;">
+              <span>1.4 · Conteúdo, Marca e Preparação de Campanha (R$ 374k)</span>
+              <span class="c-emerald">100% concluído · Gasto R$ 425k (IDC 0,88)</span>
+            </div>
+            <div class="anim-bar-track" style="height:10px;"><div class="anim-bar-fill" data-w="100%" style="background:var(--emerald);"></div></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:4px;">
+              <span>1.5 · Piloto (40 Oficinas / 25 Corretores) e Treinamento (R$ 252k)</span>
+              <span class="c-amber">46,9% concluído · IDP 0,47 (Em execução)</span>
+            </div>
+            <div class="anim-bar-track" style="height:10px;"><div class="anim-bar-fill" data-w="46.9%" style="background:var(--amber);"></div></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:4px;">
+              <span>1.6 · Testes Finais, Lançamento e Operação Assistida (R$ 264k)</span>
+              <span class="c-rose">3,2% concluído · IDP 0,04 (Aguarda Release 2)</span>
+            </div>
+            <div class="anim-bar-track" style="height:10px;"><div class="anim-bar-fill" data-w="4.5%" style="background:var(--rose);"></div></div>
+          </div>
+        </div>
+
+        <!-- 3 Releases Status -->
+        <div class="card" style="justify-content:space-between;">
+          <div class="card-label">INTERFACE COM OS 3 MARCOS ÁGEIS (R$ 1.161.100)</div>
+
+          <div style="background:#080e1a; border:1px solid rgba(52,211,153,0.35); border-radius:16px; padding:15px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:11.5px; color:var(--emerald); font-weight:800;">RELEASE 1 · LIBEROU O PILOTO PREDITIVO</div>
+              <div style="font-size:19px; font-weight:800;">24/07/2026</div>
+            </div>
+            <span class="pill pill-emerald">ENTREGUE</span>
+          </div>
+
+          <div style="background:#080e1a; border:1px solid rgba(251,191,36,0.5); border-radius:16px; padding:15px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:11.5px; color:var(--amber); font-weight:800;">RELEASE 2 · TRAVA A ENTREGA 1.6 (OPERAÇÃO)</div>
+              <div style="font-size:19px; font-weight:800;" class="c-amber">30/10 → 11/12/26</div>
+            </div>
+            <span class="pill pill-amber">+2 SPRINTS</span>
+          </div>
+
+          <div style="background:#080e1a; border:1px solid rgba(251,113,133,0.4); border-radius:16px; padding:15px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:11.5px; color:var(--rose); font-weight:800;">RELEASE 3 · PAINEL DO CORRETOR E ANTIFRAUDE</div>
+              <div style="font-size:19px; font-weight:800;" class="c-rose">18/12 → 19/02/27</div>
+            </div>
+            <span class="pill pill-rose">+7 SPRINTS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SLIDE 4: PERGUNTA 1 — REDE PREDITIVA PERT/CPM ANIMADA (PESSOA 2)  -->
+    <!-- ================================================================= -->
+    <section class="slide" data-speaker="Pessoa 2 · Pergunta 1 (Rede Preditiva PERT/CPM)" data-time="2:00 – 3:10">
+      <div class="s-top">
+        <div>
+          <span class="kicker">PERGUNTA 1 · REDE PREDITIVA PERT/CPM (39 ATIVIDADES) E CAMINHO CRÍTICO</span>
+          <h1>Como a Rede Preditiva e o Marco da Release 2 Definem o Término</h1>
+        </div>
+        <div class="seg-group">
+          <button class="seg-btn" id="s4BtnLb" onclick="setCpmAnim('lb')">1. Linha de Base Preditiva (213 du)</button>
+          <button class="seg-btn active" id="s4BtnReal" onclick="setCpmAnim('real')">2. Rede Atual em 13/11 (260 du)</button>
+          <button class="seg-btn" id="s4BtnM4" onclick="setCpmAnim('m4')">3. Compressão Preditiva (−5 a −10 du)</button>
+        </div>
+      </div>
+
+      <!-- Animated Timeline Stage -->
+      <div class="card" style="flex:1; justify-content:space-between;">
+        <div class="card-label">
+          <span id="s4StageTitle">CADEIA PREDITIVA DE CAMPO E HOMOLOGAÇÃO (PERT σ = 5,01 DU · 84,1% DE CHANCE EM +5 DU)</span>
+          <span class="pill pill-rose" id="s4StageBadge">Término: 11/03/2027 (260 dias úteis)</span>
+        </div>
+
+        <div class="tl-stage">
+          <!-- Contract Deadline Line -->
+          <div style="position:absolute; left:68%; top:0; bottom:0; border-left:2px dashed var(--amber); z-index:10;">
+            <span style="position:absolute; top:8px; left:8px; font-size:11px; font-weight:800; color:var(--amber); white-space:nowrap;">
+              PRAZO CONTRATUAL · 22/01/27 (228 DU)
+            </span>
+          </div>
+
+          <!-- Top Track: Espinha Dorsal Preditiva -->
+          <div style="position:absolute; left:24px; top:14px; font-size:11px; color:var(--teal); font-weight:800;">ESPINHA DORSAL PREDITIVA (PILOTO → TREINAMENTO → TESTES → CAMPANHA & GO-LIVE → OPERAÇÃO ASSISTIDA)</div>
+
+          <!-- Block 1: Piloto + Treinamento / Marco R2 -->
+          <div class="tl-block" id="tlBlockR2" style="top:42px; left:4%; width:38%; background:linear-gradient(135deg, #0284c7, #0369a1); border:1px solid #38bdf8;">
+            <span id="tlTitleR2">Piloto (40 Oficinas) + Marco Release 2</span>
+            <span style="font-size:11px; font-weight:500; opacity:0.95;" id="tlSubR2">Piloto (40 du) + Treino (18 du) · R2 fecha em 11/12/26</span>
+          </div>
+
+          <!-- Block 2: Testes de Carga + Auditoria + Lançamento (27 du preditivos) -->
+          <div class="tl-block" id="tlBlockGo" style="top:42px; left:43%; width:23%; background:linear-gradient(135deg, #d97706, #b45309); border:1px solid #fbbf24;">
+            <span>Testes, Auditoria e Campanha</span>
+            <span style="font-size:11px; font-weight:500; opacity:0.95;" id="tlSubGo">27 du preditivos (10 + 5 + 12 du)</span>
+          </div>
+
+          <!-- Block 3: Operação Assistida + Encerramento (33 du preditivos) -->
+          <div class="tl-block" id="tlBlockOp" style="top:42px; left:67%; width:28%; background:linear-gradient(135deg, #e11d48, #be123c); border:1px solid #fb7185;">
+            <span>Operação Assistida Pós-Go-Live</span>
+            <span style="font-size:11px; font-weight:500; opacity:0.95;" id="tlSubOp">33 du preditivos → Fim 11/03/27</span>
+          </div>
+
+          <!-- Bottom Track: Ramo Preditivo Puro e Compressão -->
+          <div class="tl-block" id="tlBlockA27" style="top:116px; left:4%; width:54%; background:rgba(15,23,42,0.9); border:1px solid var(--border); color:var(--text);">
+            <span id="tlTitleA27">Rede Preditiva de Campo: Marca → Kits Oficinas → Piloto (40 du) → Treinamento (18 du) → Go-Live</span>
+            <span style="font-size:11px; font-weight:500; color:var(--muted);" id="tlSubA27">Incerteza PERT: σ = 5,01 dias úteis (variância σ² = 25,06) · 84,11% de probabilidade em +5 du</span>
+          </div>
+        </div>
+
+        <div class="bento-3" style="flex:0;">
+          <div style="background:#080e1a; border:1px solid var(--border); border-radius:14px; padding:14px 18px;">
+            <div class="card-label">ATIVIDADES PREDITIVAS FINAIS</div>
+            <div class="med-num c-amber" id="s4Kpi1" style="font-size:28px; margin-top:4px;">60 dias úteis</div>
+            <div class="short-caption" id="s4Kpi1Sub">Testes (10) + Auditoria (5) + Campanha (12) + Op. Assistida (30) + Aceite (3)</div>
+          </div>
+          <div style="background:#080e1a; border:1px solid var(--border); border-radius:14px; padding:14px 18px;">
+            <div class="card-label">PONTO DE ENCONTRO (MARCO R2)</div>
+            <div class="med-num c-sky" id="s4Kpi2" style="font-size:28px; margin-top:4px;">11/12/2026</div>
+            <div class="short-caption" id="s4Kpi2Sub">Libera o bloco final preditivo de homologação e lançamento</div>
+          </div>
+          <div style="background:#080e1a; border:1px solid var(--border); border-radius:14px; padding:14px 18px;">
+            <div class="card-label">TÉRMINO PROJETADO NA REDE</div>
+            <div class="med-num c-rose" id="s4Kpi3" style="font-size:28px; margin-top:4px;">11/03/2027</div>
+            <div class="short-caption" id="s4Kpi3Sub">260 du (+32 du após o contrato · R$ 172,8k multa)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SLIDE 5: PERGUNTA 1 (CONT.) — QUEDA DE VELOCIDADE & WIP (P2)      -->
+    <!-- ================================================================= -->
+    <section class="slide" data-speaker="Pessoa 2 · Fluxo Ágil e Lei de Little" data-time="3:10 – 4:15">
+      <div class="s-top">
+        <div>
+          <span class="kicker">PERGUNTA 1 (CAUSA RAIZ ÁGIL) · SPRINT S15</span>
+          <h1>Por Que a Release 2 Atrasou?</h1>
+        </div>
+        <span class="pill pill-rose">Sprint S15 entregou só 9 de 34 pontos</span>
+      </div>
+
+      <div class="bento-2">
+        <!-- Animated Vertical Bars for Sprint Velocity -->
+        <div class="card">
+          <div class="card-label">
+            <span>PONTOS ENTREGUES POR SPRINT (S07 A S15)</span>
+            <span class="c-amber">Média Móvel (5 sp) = 16,0 pts/sp</span>
+          </div>
+          <svg viewBox="0 0 560 250" style="width:100%; height:100%; overflow:visible;">
+            <line x1="35" y1="30" x2="540" y2="30" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4,4" />
+            <line x1="35" y1="115" x2="540" y2="115" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4,4" />
+            <line x1="35" y1="210" x2="540" y2="210" stroke="rgba(148,163,184,0.3)" />
+
+            <!-- S07: 33, S08: 17, S09: 25, S10: 13, S11: 11, S12: 24, S13: 10, S14: 26, S15: 9 -->
+            <g font-family="ui-monospace, monospace" font-size="12" font-weight="bold" text-anchor="middle">
+              <rect class="svg-bar" x="48" y="45" width="34" height="165" rx="6" fill="#2dd4bf" />
+              <text x="65" y="37" fill="#2dd4bf">33</text>
+              <text x="65" y="230" fill="#94a3b8">S07</text>
+
+              <rect class="svg-bar" x="104" y="125" width="34" height="85" rx="6" fill="#38bdf8" />
+              <text x="121" y="117" fill="#38bdf8">17</text>
+              <text x="121" y="230" fill="#94a3b8">S08</text>
+
+              <rect class="svg-bar" x="160" y="85" width="34" height="125" rx="6" fill="#2dd4bf" />
+              <text x="177" y="77" fill="#2dd4bf">25</text>
+              <text x="177" y="230" fill="#94a3b8">S09</text>
+
+              <rect class="svg-bar" x="216" y="145" width="34" height="65" rx="6" fill="#38bdf8" />
+              <text x="233" y="137" fill="#38bdf8">13</text>
+              <text x="233" y="230" fill="#94a3b8">S10</text>
+
+              <rect class="svg-bar" x="272" y="155" width="34" height="55" rx="6" fill="#fbbf24" />
+              <text x="289" y="147" fill="#fbbf24">11</text>
+              <text x="289" y="230" fill="#94a3b8">S11</text>
+
+              <rect class="svg-bar" x="328" y="90" width="34" height="120" rx="6" fill="#2dd4bf" />
+              <text x="345" y="82" fill="#2dd4bf">24</text>
+              <text x="345" y="230" fill="#94a3b8">S12</text>
+
+              <rect class="svg-bar" x="384" y="160" width="34" height="50" rx="6" fill="#fbbf24" />
+              <text x="401" y="152" fill="#fbbf24">10</text>
+              <text x="401" y="230" fill="#94a3b8">S13</text>
+
+              <rect class="svg-bar" x="440" y="80" width="34" height="130" rx="6" fill="#2dd4bf" />
+              <text x="457" y="72" fill="#2dd4bf">26</text>
+              <text x="457" y="230" fill="#94a3b8">S14</text>
+
+              <rect class="svg-bar pulse-ring" x="496" y="165" width="34" height="45" rx="6" fill="#fb7185" />
+              <text x="513" y="155" fill="#fb7185" font-size="14">9</text>
+              <text x="513" y="230" fill="#fb7185">S15</text>
+            </g>
+
+            <!-- 16.0 avg line -->
+            <line x1="260" y1="130" x2="540" y2="130" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6,4" />
+          </svg>
+        </div>
+
+        <!-- 3 Big Flow Metrics -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card" style="flex:1; padding:18px 22px;">
+            <div class="card-label">LEI DE LITTLE (WIP = λ × W)</div>
+            <div class="big-num c-amber" style="font-size:44px; margin:4px 0;">5,61 itens</div>
+            <div class="short-caption">Excesso de trabalho simultâneo aberto</div>
+          </div>
+
+          <div class="card" style="flex:1; padding:18px 22px;">
+            <div class="card-label">TEMPO DE CICLO MÉDIO</div>
+            <div class="big-num c-sky" style="font-size:44px; margin:4px 0;">7,81 du</div>
+            <div class="short-caption">8,14 du no corte S10–S14 (Vazão 0,70 it/du)</div>
+          </div>
+
+          <div class="card glow-rose" style="flex:1; padding:18px 22px;">
+            <div class="card-label">TAXA DE FALHA EM MUDANÇA (DORA)</div>
+            <div class="big-num c-rose" style="font-size:44px; margin:4px 0;">26,2%</div>
+            <div class="short-caption">Retrabalho em 16 deploys · MTTR 2,41h</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SLIDE 6: PERGUNTA 2 — CURVA S ANIMADA (PESSOA 3)                  -->
+    <!-- ================================================================= -->
+    <section class="slide" data-speaker="Pessoa 3 · Pergunta 2 (Curva S e EVM)" data-time="4:15 – 5:25">
+      <div class="s-top">
+        <div>
+          <span class="kicker">PERGUNTA 2 · QUANTO VAI CUSTAR?</span>
+          <h1>99,4% do Orçamento Já Foi Consumido</h1>
+        </div>
+        <div class="seg-group">
+          <button class="seg-btn" id="s6Btn09" onclick="setEvmSlide('09')">25/09/2026</button>
+          <button class="seg-btn" id="s6Btn10" onclick="setEvmSlide('10')">30/10/2026</button>
+          <button class="seg-btn active" id="s6Btn11" onclick="setEvmSlide('11')">13/11/2026 (Atual)</button>
+        </div>
+      </div>
+
+      <div class="bento-2">
+        <!-- Animated S-Curve SVG -->
+        <div class="card">
+          <div class="card-label">
+            <span>CURVA S ACUMULADA (FEV/26 A NOV/26 · R$ MIL)</span>
+            <span class="c-rose">Boca de jacaré CR × VA = −R$ 754,4 mil</span>
+          </div>
+          <svg viewBox="0 0 560 255" style="width:100%; height:100%; overflow:visible;">
+            <line x1="45" y1="25" x2="530" y2="25" stroke="rgba(148,163,184,0.15)" stroke-dasharray="4,4" />
+            <line x1="45" y1="115" x2="530" y2="115" stroke="rgba(148,163,184,0.15)" stroke-dasharray="4,4" />
+            <line x1="45" y1="210" x2="530" y2="210" stroke="rgba(148,163,184,0.3)" />
+
+            <text x="2" y="29" fill="#94a3b8" font-size="11">3,0M</text>
+            <text x="2" y="119" fill="#94a3b8" font-size="11">1,5M</text>
+            <text x="22" y="214" fill="#94a3b8" font-size="11">0</text>
+
+            <!-- X axis dates -->
+            <g fill="#94a3b8" font-size="10.5" text-anchor="middle">
+              <text x="55" y="232">Fev</text>
+              <text x="107" y="232">Mar</text>
+              <text x="159" y="232">Abr</text>
+              <text x="211" y="232">Mai</text>
+              <text x="263" y="232">Jun</text>
+              <text x="315" y="232">Jul</text>
+              <text x="367" y="232">Ago</text>
+              <text x="419" y="232">25/09</text>
+              <text x="471" y="232">30/10</text>
+              <text x="523" y="232" fill="#38bdf8" font-weight="bold">13/11</text>
+            </g>
+
+            <!-- Shaded deficit area between CR and VA -->
+            <polygon points="263,110 315,95 367,72 419,56 471,33 523,25 523,71 471,75 419,83 367,93 315,104 263,120"
+              fill="rgba(251, 113, 133, 0.14)" />
+
+            <!-- VP (Sky Blue dashed) -->
+            <polyline class="draw-path" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6,4"
+              points="55,209 107,194 159,165 211,130 263,114 315,96 367,76 419,63 471,45 523,36" />
+
+            <!-- VA (Teal solid) -->
+            <polyline class="draw-path" fill="none" stroke="#2dd4bf" stroke-width="4"
+              points="55,209 107,200 159,180 211,142 263,120 315,104 367,93 419,83 471,75 523,71" />
+
+            <!-- CR (Rose solid) -->
+            <polyline class="draw-path" fill="none" stroke="#fb7185" stroke-width="4"
+              points="55,210 107,200 159,178 211,141 263,110 315,95 367,72 419,56 471,33 523,25" />
+
+            <!-- Animated vertical cursor line -->
+            <line id="evmCursor" x1="523" y1="15" x2="523" y2="210" stroke="#fff" stroke-width="2" style="transition: all 0.45s cubic-bezier(0.16,1,0.3,1);" />
+
+            <!-- Legend -->
+            <circle cx="80" cy="40" r="5" fill="#fb7185" /><text x="92" y="44" fill="#fda4af" font-size="12" font-weight="bold">Gasto Real (CR)</text>
+            <circle cx="80" cy="60" r="5" fill="#38bdf8" /><text x="92" y="64" fill="#7dd3fc" font-size="12" font-weight="bold">Planejado (VP)</text>
+            <circle cx="80" cy="80" r="5" fill="#2dd4bf" /><text x="92" y="84" fill="#5eead4" font-size="12" font-weight="bold">Entregue (VA)</text>
+          </svg>
+        </div>
+
+        <!-- 3 Giant KPI Cards -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card glow-rose" style="flex:1; padding:18px 22px;">
+            <div class="card-label">CUSTO PREVISTO NO FIM (ENT)</div>
+            <div class="big-num c-rose" id="s6Ent" style="font-size:44px; margin:4px 0;">R$ 4.035.101</div>
+            <div class="short-caption" id="s6EntSub">+R$ 1.013.445 acima do ONT (R$ 3,02M)</div>
+          </div>
+
+          <div class="card" style="flex:1; padding:18px 22px;">
+            <div class="card-label">EFICIÊNCIA (IDC × IDP)</div>
+            <div class="big-num c-amber" id="s6Idc" style="font-size:44px; margin:4px 0;">0,749 <span style="font-size:24px; color:var(--muted);">/ 0,798</span></div>
+            <div class="short-caption" id="s6IdcSub">CR R$ 3.004k vs. VA R$ 2.249k</div>
+          </div>
+
+          <div class="card" style="flex:1; padding:18px 22px;">
+            <div class="card-label">ÍNDICE P/ TÉRMINO (IDPT)</div>
+            <div class="big-num c-white" id="s6Idpt" style="font-size:44px; margin:4px 0;">43,47</div>
+            <div class="short-caption" id="s6IdptSub">Restam só R$ 17,8k de saldo p/ R$ 772k de escopo</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SLIDE 7: PERGUNTA 2 (CONT.) — DE ONDE VEM O DESVIO? (PESSOA 3)    -->
+    <!-- ================================================================= -->
+    <section class="slide" data-speaker="Pessoa 3 · As 3 Fontes do Desvio de Custo" data-time="5:25 – 6:30">
+      <div class="s-top">
+        <div>
+          <span class="kicker">PERGUNTA 2 (CAUSA RAIZ FINANCEIRA)</span>
+          <h1>De Onde Vem o Estouro de R$ 1,01 Milhão?</h1>
+        </div>
+        <span class="pill pill-rose">Entrega 1.2 + Frente Ágil = 79% de todo o desvio</span>
+      </div>
+
+      <div class="bento-3">
+        <!-- Fonte 1: Entrega 1.2 -->
+        <div class="card glow-rose">
+          <div class="card-label">
+            <span>1. ENTREGA 1.2 (IA & SUSEP)</span>
+            <span class="pill pill-rose">IDC 0,53</span>
+          </div>
+          <div>
+            <div class="big-num c-rose">-R$ 292,9 k</div>
+            <div class="short-caption">Gasto R$ 626,6k vs. Orçado R$ 333,7k</div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:5px;">
+              <span>Orçado vs. Gasto Real</span>
+              <span class="c-rose">188% do orçado</span>
+            </div>
+            <div class="anim-bar-track"><div class="anim-bar-fill" data-w="100%" style="background:var(--rose);"></div></div>
+          </div>
+        </div>
+
+        <!-- Fonte 2: Frente Ágil & Horas Extras -->
+        <div class="card glow-rose">
+          <div class="card-label">
+            <span>2. FRENTE ÁGIL & HORAS EXTRAS</span>
+            <span class="pill pill-amber">IDC 0,72</span>
+          </div>
+          <div>
+            <div class="big-num c-amber">-R$ 304,9 k</div>
+            <div class="short-caption">Heitor (Operações): R$ 22,7k em Out (+41% vs base)</div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:5px;">
+              <span>Custo Base Heitor (R$ 16,1k) vs. Out/26</span>
+              <span class="c-amber">+R$ 6,6k/mês em horas extras</span>
+            </div>
+            <div class="anim-bar-track"><div class="anim-bar-fill" data-w="88%" style="background:var(--amber);"></div></div>
+          </div>
+        </div>
+
+        <!-- Fonte 3: Baixa Produtividade -->
+        <div class="card">
+          <div class="card-label">
+            <span>3. PRODUTIVIDADE EM CAMPO E IA</span>
+            <span class="pill pill-rose">-36% Rendimento</span>
+          </div>
+          <div>
+            <div class="big-num c-sky">IP 0,64</div>
+            <div class="short-caption">Integração de IA (0,64) e Base de Fotos (0,69)</div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:5px;">
+              <span>Rendimento Físico Real vs. Referência</span>
+              <span class="c-rose">64% da meta</span>
+            </div>
+            <div class="anim-bar-track"><div class="anim-bar-fill" data-w="64%" style="background:var(--sky);"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SLIDE 8: PERGUNTAS 3 E 4 — ESCOPO, FORNECEDORES E DECISÕES (P4)   -->
+    <!-- ================================================================= -->
+    <section class="slide" data-speaker="Pessoa 4 · Perguntas 3 e 4 (Escopo e Contratos)" data-time="6:30 – 7:45">
+      <div class="s-top">
+        <div>
+          <span class="kicker">PERGUNTAS 3 E 4 · GOVERNANÇA E AQUISIÇÕES</span>
+          <h1 id="s8MainTitle">35 Pontos Entraram Sem Controle de Mudanças</h1>
+        </div>
+        <div class="seg-group">
+          <button class="seg-btn active" id="s8Btn1" onclick="setGovLens(1)">P3 · Escopo Informal</button>
+          <button class="seg-btn" id="s8Btn2" onclick="setGovLens(2)">P4-A · Fornecedores</button>
+          <button class="seg-btn" id="s8Btn3" onclick="setGovLens(3)">P4-B · Decisões Travadas</button>
+        </div>
+      </div>
+
+      <!-- LENS 1: ESCOPO INFORMAL -->
+      <div class="bento-3" id="s8Lens1">
+        <div class="card glow-rose">
+          <div class="card-label">ITENS SEM CONTROLE DE MUDANÇAS</div>
+          <div class="big-num c-rose">35 pts</div>
+          <div class="short-caption">9 histórias inseridas por pedido direto</div>
+        </div>
+        <div class="card">
+          <div class="card-label">CAPACIDADE DRENADA DA EQUIPE</div>
+          <div class="big-num c-amber">2,2 Sprints</div>
+          <div class="short-caption">R$ 130.244 gastos sem gerar Valor Agregado (VA)</div>
+        </div>
+        <div class="card">
+          <div class="card-label">ORIGEM DOS PEDIDOS DIRETOS</div>
+          <div class="big-num c-sky" style="font-size:38px;">Diretoria Comercial</div>
+          <div class="short-caption">Ex.: Tela de novidades, pesquisa no app e cores personalizadas</div>
+        </div>
+      </div>
+
+      <!-- LENS 2: FORNECEDORES -->
+      <div class="bento-3" id="s8Lens2" style="display:none;">
+        <div class="card glow-rose">
+          <div class="card-label">
+            <span>VISIONAI TECNOLOGIA (IA DE FOTOS)</span>
+            <span class="pill pill-rose">TEMPO & MATERIAL</span>
+          </div>
+          <div class="big-num c-rose">+160%</div>
+          <div class="short-caption">Contratado R$ 115k → Pago <strong>R$ 298,9k (+R$ 183,9k)</strong></div>
+        </div>
+        <div class="card">
+          <div class="card-label">
+            <span>JURÍDICO E LOGÍSTICA</span>
+            <span class="pill pill-amber">T&M / UNITÁRIO</span>
+          </div>
+          <div class="big-num c-amber">+R$ 7,1 k</div>
+          <div class="short-caption">Moura Dantas (horas extras) e TransAtlântica (reentregas)</div>
+        </div>
+        <div class="card">
+          <div class="card-label">
+            <span>BALUARTE SEGURANÇA DA INFORMAÇÃO</span>
+            <span class="pill pill-sky">PREÇO FIXO</span>
+          </div>
+          <div class="big-num c-sky">R$ 56,6 k</div>
+          <div class="short-caption">0% executado · Pendente para liberar os testes finais</div>
+        </div>
+      </div>
+
+      <!-- LENS 3: DECISÕES TRAVADAS -->
+      <div class="bento-3" id="s8Lens3" style="display:none;">
+        <div class="card glow-rose">
+          <div class="card-label">
+            <span>BLOQUEIO ABERTO · DEFINIÇÃO</span>
+            <span class="pill pill-amber">DESDE 28/10</span>
+          </div>
+          <div class="big-num c-amber" style="font-size:32px; line-height:1.15;">Tela de Acompanhamento</div>
+          <div class="short-caption">Correção de travamento aguardando definição de negócio</div>
+        </div>
+        <div class="card glow-rose">
+          <div class="card-label">
+            <span>BLOQUEIO ABERTO · DEFINIÇÃO</span>
+            <span class="pill pill-amber">DESDE 29/10</span>
+          </div>
+          <div class="big-num c-amber" style="font-size:32px; line-height:1.15;">Ranking de Destaques</div>
+          <div class="short-caption">Critério de aceite pendente para fechamento na Sprint 15</div>
+        </div>
+        <div class="card glow-rose">
+          <div class="card-label">
+            <span>BLOQUEIO ABERTO · INTEGRAÇÃO</span>
+            <span class="pill pill-rose">QUINZENA NOV</span>
+          </div>
+          <div class="big-num c-rose" style="font-size:32px; line-height:1.15;">Sinistro de Vidros</div>
+          <div class="short-caption">Tela de dano em vidro aguardando integração de outro time</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SLIDE 9: PERGUNTA 5 — RESERVA DE RISCOS (PESSOA 4)                -->
+    <!-- ================================================================= -->
+    <section class="slide" data-speaker="Pessoa 4 · Pergunta 5 (Reserva de Riscos)" data-time="7:45 – 8:45">
+      <div class="s-top">
+        <div>
+          <span class="kicker">PERGUNTA 5 · A RESERVA COBRE OS RISCOS ABERTOS?</span>
+          <h1>Sim: A Reserva Cobre os Riscos Abertos com Folga</h1>
+        </div>
+        <span class="pill pill-emerald">Saldo livre na reserva: +R$ 35.130</span>
+      </div>
+
+      <div class="bento-3">
+        <div class="card">
+          <div class="card-label">
+            <span>1. VME ORIGINAL (10 AMEAÇAS)</span>
+            <span class="pill pill-rose">Linha de Base</span>
+          </div>
+          <div>
+            <div class="big-num c-rose">R$ 116,3 k</div>
+            <div class="short-caption">Gerava déficit inicial de R$ 43.250 no plano</div>
+          </div>
+          <div class="anim-bar-track"><div class="anim-bar-fill" data-w="100%" style="background:var(--rose);"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">
+            <span>2. RESERVA DE CONTINGÊNCIA</span>
+            <span class="pill pill-sky">Aprovada</span>
+          </div>
+          <div>
+            <div class="big-num c-sky">R$ 73,0 k</div>
+            <div class="short-caption">Colchão oficial do projeto (Tabela 01)</div>
+          </div>
+          <div class="anim-bar-track"><div class="anim-bar-fill" data-w="62.8%" style="background:var(--sky);"></div></div>
+        </div>
+
+        <div class="card glow-teal">
+          <div class="card-label">
+            <span>3. VME ABERTO HOJE (13/11)</span>
+            <span class="pill pill-emerald">52% da Reserva</span>
+          </div>
+          <div>
+            <div class="big-num c-emerald">R$ 37,9 k</div>
+            <div class="short-caption">Totalmente coberto pela reserva de R$ 73 mil</div>
+          </div>
+          <div class="anim-bar-track"><div class="anim-bar-fill" data-w="32.6%" style="background:var(--emerald);"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SLIDE 10: PERGUNTA 6 — SIMULADOR DE CENÁRIOS C1 A C6 (PESSOA 5)   -->
+    <!-- ================================================================= -->
+    <section class="slide" data-speaker="Pessoa 5 · Pergunta 6 (Simulador C1–C6)" data-time="8:45 – 10:00">
+      <div class="s-top">
+        <div>
+          <span class="kicker">PERGUNTA 6 · SIMULAÇÃO FINANCEIRA DOS 6 CENÁRIOS (TMA 12% A.A.)</span>
+          <h1>C4 Multiplica o VPL por 6× e Maximiza o Caixa</h1>
+        </div>
+        <div class="seg-group">
+          <button class="seg-btn" id="scBtn_C1" onclick="setScenarioSlide('C1')">C1 · Manter</button>
+          <button class="seg-btn" id="scBtn_C2" onclick="setScenarioSlide('C2')">C2 · Acelerar</button>
+          <button class="seg-btn" id="scBtn_C3" onclick="setScenarioSlide('C3')">C3 · Cortar</button>
+          <button class="seg-btn active" id="scBtn_C4" onclick="setScenarioSlide('C4')">★ C4 · 2ª Praça</button>
+          <button class="seg-btn" id="scBtn_C5" onclick="setScenarioSlide('C5')">C5 · IA Pronta</button>
+          <button class="seg-btn" id="scBtn_C6" onclick="setScenarioSlide('C6')">C6 · Ondas</button>
+          <button class="seg-btn" id="scBtn_C2+C4" onclick="setScenarioSlide('C2+C4')">C2+C4</button>
+        </div>
+      </div>
+
+      <div class="bento-2">
+        <!-- Dynamic Morphing Cash Flow Curve (Year 0 to Year 7) -->
+        <div class="card">
+          <div class="card-label">
+            <span>TRAJETÓRIA DO FLUXO DE CAIXA ACUMULADO (ANO 0 AO ANO 7 · R$ MIL)</span>
+            <span class="c-teal" id="scChartLabel">★ C4 (+R$ 4.166k) vs. Base C1 (+R$ 3.711k)</span>
+          </div>
+          <svg viewBox="0 0 560 250" style="width:100%; height:100%; overflow:visible;">
+            <!-- Zero line (Payback crossover) -->
+            <line x1="45" y1="115" x2="530" y2="115" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" stroke-dasharray="5,4" />
+            <text x="5" y="119" fill="#fff" font-size="10.5" font-weight="bold">R$ 0</text>
+            <text x="5" y="30" fill="#94a3b8" font-size="10.5">+4,2M</text>
+            <text x="5" y="210" fill="#94a3b8" font-size="10.5">-5,2M</text>
+
+            <!-- X axis Years 0..7: x = 55, 121, 187, 253, 319, 385, 451, 517 -->
+            <g fill="#94a3b8" font-size="11" text-anchor="middle">
+              <text x="55" y="232">Ano 0</text>
+              <text x="121" y="232">Ano 1</text>
+              <text x="187" y="232">Ano 2</text>
+              <text x="253" y="232">Ano 3</text>
+              <text x="319" y="232">Ano 4</text>
+              <text x="385" y="232">Ano 5</text>
+              <text x="451" y="232">Ano 6</text>
+              <text x="517" y="232">Ano 7</text>
+            </g>
+
+            <!-- C1 Reference Line (Gray Dashed): [-4783,-4436,-3460,-2129,-694,695,2188,3711] -->
+            <polyline fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="5,5"
+              points="55,201 121,195 187,177 253,153 319,127 385,102 451,76 517,48" />
+
+            <!-- Active Scenario Line (Animated) -->
+            <polyline id="scDynamicLine" fill="none" stroke="#2dd4bf" stroke-width="4.5"
+              style="transition: all 0.5s cubic-bezier(0.16,1,0.3,1);"
+              points="55,205 121,199 187,180 253,154 319,126 385,99 451,70 517,40" />
+          </svg>
+          <div style="margin-top:8px; background:rgba(8,14,26,0.9); border:1px solid var(--border); border-left:3px solid var(--teal); border-radius:10px; padding:10px 14px; font-size:13px; color:#e2e8f0;" id="scWhatBox">
+            <strong class="c-teal">O que é feito em C4:</strong> Implanta operação, distribuição de kits e treinamento em uma 2ª praça (+R$ 67,1k) e inclui 4 novas histórias no app (+24 pts).
+          </div>
+        </div>
+
+        <!-- 3 Giant Scenario Output Cards -->
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card glow-teal" id="scCardVpl" style="flex:1; padding:16px 22px;">
+            <div class="card-label">
+              <span>VPL (TMA 12%) & PAYBACK</span>
+              <span class="pill pill-emerald" id="scBadge">★ Recomendado</span>
+            </div>
+            <div class="big-num c-emerald" id="scVpl" style="font-size:42px; margin:4px 0;">R$ 186.640</div>
+            <div class="short-caption" id="scPayback">Payback descontado: 4,40 anos (6× o VPL de C1)</div>
+          </div>
+
+          <div class="card" style="flex:1; padding:16px 22px;">
+            <div class="card-label">TÉRMINO & CUSTO FINAL (ENT)</div>
+            <div class="big-num c-white" id="scTerm" style="font-size:36px; margin:4px 0;">30/03/27 <span style="font-size:22px; color:var(--amber);">· R$ 4,25M</span></div>
+            <div class="short-caption" id="scMulta">Atraso: 44 du (Multa R$ 237,6k absorvida pela 2ª praça)</div>
+          </div>
+
+          <div class="card" style="flex:1; padding:16px 22px;">
+            <div class="card-label">RESULTADO LÍQUIDO & TRADE-OFF</div>
+            <div class="big-num c-teal" id="scRes" style="font-size:38px; margin:4px 0;">-R$ 50.960</div>
+            <div class="short-caption" id="scTradeoff">Melhora de +R$ 91,2 mil frente a C1 (-R$ 142,2k)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SLIDE 11: OS 6 ACHADOS EM BENTO GRID MINIMALISTA (PESSOA 5)       -->
+    <!-- ================================================================= -->
+    <section class="slide" data-speaker="Pessoa 5 · Os 6 Achados com Número e Dono" data-time="10:00 – 10:40">
+      <div class="s-top">
+        <div>
+          <span class="kicker">DIAGNÓSTICO EXECUTIVO · 6 ACHADOS QUANTIFICADOS</span>
+          <h1>Os 6 Achados Críticos e Seus Donos</h1>
+        </div>
+        <span class="pill pill-sky">Evidência · Impacto · Dono</span>
+      </div>
+
+      <div class="bento-3" style="grid-template-rows: 1fr 1fr;">
+        <div class="card" style="padding:18px 22px;">
+          <div class="card-label"><span>1 · ATRASO NA RELEASE 2</span><span class="pill pill-amber">Scrum Master</span></div>
+          <div class="big-num c-amber" style="font-size:42px;">+32 du</div>
+          <div class="short-caption">WIP alto (5,61) → Limitar WIP a 3 e destravar Sprint 16</div>
+        </div>
+
+        <div class="card glow-rose" style="padding:18px 22px;">
+          <div class="card-label"><span>2 · CONTRATO VISIONAI (IA)</span><span class="pill pill-rose">Gerente do Projeto</span></div>
+          <div class="big-num c-rose" style="font-size:42px;">+R$ 183,9 k</div>
+          <div class="short-caption">Estouro de +160% em T&M → Impor teto fixo imediato</div>
+        </div>
+
+        <div class="card glow-rose" style="padding:18px 22px;">
+          <div class="card-label"><span>3 · ESCOPO SEM CONTROLE</span><span class="pill pill-rose">Product Owner</span></div>
+          <div class="big-num c-rose" style="font-size:42px;">35 pts</div>
+          <div class="short-caption">9 pedidos diretos da Dir. Comercial → Travar sem aprovação</div>
+        </div>
+
+        <div class="card" style="padding:18px 22px;">
+          <div class="card-label"><span>4 · SOBRECARGA HORAS EXTRAS</span><span class="pill pill-amber">Líder de Operações</span></div>
+          <div class="big-num c-amber" style="font-size:42px;">+40,8%</div>
+          <div class="short-caption">Heitor em Out/26 (R$ 22,7k) → Redistribuir treinamentos</div>
+        </div>
+
+        <div class="card" style="padding:18px 22px;">
+          <div class="card-label"><span>5 · BAIXA PRODUTIVIDADE</span><span class="pill pill-sky">Líder de Infra</span></div>
+          <div class="big-num c-sky" style="font-size:42px;">IP 0,64</div>
+          <div class="short-caption">Integração IA e Base de Fotos → Padronizar 40 oficinas</div>
+        </div>
+
+        <div class="card glow-teal" style="padding:18px 22px;">
+          <div class="card-label"><span>6 · ESCALA DE RECEITA</span><span class="pill pill-emerald">Comitê Diretor</span></div>
+          <div class="big-num c-emerald" style="font-size:42px;">6× VPL</div>
+          <div class="short-caption">Aprovar 2ª praça (C4) → VPL sobe para R$ 186,6 mil</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SLIDE 12: DECISÃO FINAL AO COMITÊ (PESSOA 5)                      -->
+    <!-- ================================================================= -->
+    <section class="slide" data-speaker="Pessoa 5 · Deliberação Final do Comitê" data-time="10:40 – 11:15">
+      <div class="s-top">
+        <div>
+          <span class="kicker">DELIBERAÇÃO IMEDIATA · 13/11/2026</span>
+          <h1>O Que Recomendamos Decidir Agora</h1>
+        </div>
+        <span class="pill pill-emerald">Maré Seguros · Comitê Diretor</span>
+      </div>
+
+      <div class="bento-3">
+        <div class="card glow-teal">
+          <div class="card-label"><span>DECISÃO 1 · ESTRATÉGIA</span><span class="pill pill-emerald">Comitê</span></div>
+          <div>
+            <div class="big-num c-teal" style="font-size:48px;">Aprovar C4</div>
+            <div class="short-caption" style="font-size:15px; color:#fff; margin-top:6px;">Expandir para a 2ª Praça</div>
+          </div>
+          <div class="short-caption">
+            VPL salta para <strong>R$ 186.640 (6×)</strong>, payback cai para <strong>4,40 anos</strong> e resultado melhora em <strong>+R$ 91,2 mil</strong>.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label"><span>DECISÃO 2 · CUSTO & ESCOPO</span><span class="pill pill-sky">Gerente & PO</span></div>
+          <div>
+            <div class="big-num c-sky" style="font-size:48px;">Teto Fixo</div>
+            <div class="short-caption" style="font-size:15px; color:#fff; margin-top:6px;">Travar VisionAI e Pedidos Diretos</div>
+          </div>
+          <div class="short-caption">
+            Encerrar medição aberta por Tempo & Material na VisionAI e bloquear qualquer história sem aprovação formal de mudança.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label"><span>DECISÃO 3 · OPERAÇÃO (48H)</span><span class="pill pill-amber">Time Ágil</span></div>
+          <div>
+            <div class="big-num c-amber" style="font-size:48px;">WIP ≤ 3</div>
+            <div class="short-caption" style="font-size:15px; color:#fff; margin-top:6px;">Destravar Release 2 na Sprint 16</div>
+          </div>
+          <div class="short-caption">
+            Resolver os 3 bloqueios abertos (acompanhamento, ranking e vidros) em 48h para garantir a Release 2 em 11/12/2026.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    let currentSlide = 0;
+
+    function triggerSlideAnimations(slideEl) {
+      // Animate horizontal progress bars
+      const bars = slideEl.querySelectorAll(".anim-bar-fill");
+      bars.forEach((b) => {
+        b.style.width = "0%";
+        setTimeout(() => {
+          b.style.width = b.dataset.w || "100%";
+        }, 60);
+      });
+
+      // Restart SVG line draw animations
+      const paths = slideEl.querySelectorAll(".draw-path");
+      paths.forEach((p) => {
+        p.style.animation = "none";
+        void p.offsetWidth;
+        p.style.animation = "drawLine 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+      });
+
+      // Restart SVG bar grow-up animations with stagger
+      const svgBars = slideEl.querySelectorAll(".svg-bar");
+      svgBars.forEach((bar, i) => {
+        bar.style.animation = "none";
+        void bar.offsetWidth;
+        bar.style.animation = `growUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.05}s backwards`;
+      });
+    }
+
+    function renderSlide() {
+      slides.forEach((s, idx) => {
+        const isAct = idx === currentSlide;
+        s.classList.toggle("active", isAct);
+        if (isAct) triggerSlideAnimations(s);
+      });
+      document.getElementById("slideCounter").textContent = (currentSlide + 1) + " / " + slides.length;
+      document.getElementById("progressBar").style.width = (((currentSlide + 1) / slides.length) * 100) + "%";
+    }
+
+    function nextSlide() {
+      if (currentSlide < slides.length - 1) {
+        currentSlide++;
+        renderSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        renderSlide();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        prevSlide();
+      }
+    });
+
+    // TIMER 12:00
+    let remainingSec = 12 * 60;
+    let timerInterval = null;
+    function updateTimerUI() {
+      const m = Math.floor(remainingSec / 60);
+      const s = remainingSec % 60;
+      const el = document.getElementById("timerDisplay");
+      el.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      el.style.color = remainingSec < 60 ? "#fb7185" : remainingSec < 180 ? "#fbbf24" : "#f8fafc";
+    }
+    function toggleTimer() {
+      const btn = document.getElementById("timerBtn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "▶";
+      } else {
+        timerInterval = setInterval(() => {
+          if (remainingSec > 0) { remainingSec--; updateTimerUI(); }
+          else { clearInterval(timerInterval); timerInterval = null; }
+        }, 1000);
+        btn.textContent = "⏸";
+      }
+    }
+    function resetTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      remainingSec = 12 * 60;
+      updateTimerUI();
+      document.getElementById("timerBtn").textContent = "▶";
+    }
+
+    // SLIDE 2 ANIMATION: C1 vs C4
+    function setSlide2(mode) {
+      document.getElementById("s2BtnC1").classList.toggle("active", mode === "C1");
+      document.getElementById("s2BtnC4").classList.toggle("active", mode === "C4");
+      const c3 = document.getElementById("s2Card3");
+      if (mode === "C1") {
+        c3.classList.remove("glow-teal");
+        document.getElementById("s2Pill1").textContent = "+32 du atraso";
+        document.getElementById("s2Val1").textContent = "11/03/27";
+        document.getElementById("s2Sub1").textContent = "260 dias úteis (Contrato: 22/01/27)";
+        document.getElementById("s2Multa").textContent = "R$ 172,8 mil";
+        document.getElementById("s2Val2").textContent = "R$ 4,04 M";
+        document.getElementById("s2Sub2").textContent = "Estouro de +R$ 1,01 milhão";
+        document.getElementById("s2Pill3").className = "pill pill-rose";
+        document.getElementById("s2Pill3").textContent = "Prejuízo Líquido";
+        document.getElementById("s2Val3").textContent = "R$ 30,6 k";
+        document.getElementById("s2Sub3").textContent = "Payback: 4,50 anos";
+        document.getElementById("s2Res").className = "med-num c-rose";
+        document.getElementById("s2Res").textContent = "-R$ 142,2 mil";
+      } else {
+        c3.classList.add("glow-teal");
+        document.getElementById("s2Pill1").textContent = "+44 du (c/ 2ª Praça)";
+        document.getElementById("s2Val1").textContent = "30/03/27";
+        document.getElementById("s2Sub1").textContent = "272 dias úteis (+12 du p/ implantar 2ª praça)";
+        document.getElementById("s2Multa").textContent = "R$ 237,6 mil";
+        document.getElementById("s2Val2").textContent = "R$ 4,25 M";
+        document.getElementById("s2Sub2").textContent = "Inclui +R$ 210,3k de expansão da 2ª praça";
+        document.getElementById("s2Pill3").className = "pill pill-emerald";
+        document.getElementById("s2Pill3").textContent = "★ VPL 6× Maior";
+        document.getElementById("s2Val3").textContent = "R$ 186,6 k";
+        document.getElementById("s2Sub3").textContent = "Payback cai para 4,40 anos";
+        document.getElementById("s2Res").className = "med-num c-emerald";
+        document.getElementById("s2Res").textContent = "-R$ 51,0 mil (+R$ 91,2k)";
+      }
+    }
+
+    // SLIDE 4 ANIMATION: PHYSICAL TIMELINE BLOCKS
+    function setCpmAnim(mode) {
+      document.getElementById("s4BtnLb").classList.toggle("active", mode === "lb");
+      document.getElementById("s4BtnReal").classList.toggle("active", mode === "real");
+      document.getElementById("s4BtnM4").classList.toggle("active", mode === "m4");
+
+      const bR2 = document.getElementById("tlBlockR2");
+      const bGo = document.getElementById("tlBlockGo");
+      const bOp = document.getElementById("tlBlockOp");
+      const bA27 = document.getElementById("tlBlockA27");
+
+      if (mode === "lb") {
+        // Baseline: fits before 22/01/27 (68% line)
+        bR2.style.left = "4%"; bR2.style.width = "22%";
+        bGo.style.left = "27%"; bGo.style.width = "16%";
+        bOp.style.left = "44%"; bOp.style.width = "20%";
+        bOp.style.background = "linear-gradient(135deg, #059669, #047857)";
+        bA27.style.width = "54%";
+        bA27.style.background = "rgba(15,23,42,0.9)";
+        document.getElementById("tlSubR2").textContent = "Linha de Base: 30/10/2026 (170 du)";
+        document.getElementById("tlSubGo").textContent = "27 du preditivos (10 + 5 + 12 du)";
+        document.getElementById("tlSubOp").textContent = "Fim Original: 18/12/26 (213 du — Sem multa)";
+        document.getElementById("tlTitleA27").textContent = "Rede Preditiva de Campo: Marca → Kits Oficinas → Piloto (40 du) → Treinamento (18 du) → Go-Live";
+        document.getElementById("tlSubA27").textContent = "Incerteza PERT: σ = 5,01 dias úteis (variância σ² = 25,06) · 84,11% de probabilidade em +5 du";
+        document.getElementById("s4StageBadge").className = "pill pill-emerald";
+        document.getElementById("s4StageBadge").textContent = "Linha de Base Preditiva: 18/12/2026 (213 du)";
+        document.getElementById("s4Kpi1").textContent = "60 dias úteis";
+        document.getElementById("s4Kpi2").textContent = "30/10/2026";
+        document.getElementById("s4Kpi3").className = "med-num c-emerald";
+        document.getElementById("s4Kpi3").textContent = "18/12/2026";
+        document.getElementById("s4Kpi3Sub").textContent = "15 du antes do prazo contratual (R$ 0 multa)";
+      } else if (mode === "real") {
+        // Real 13/11: R2 expands and pushes Go-Live and Op past the 68% contract line
+        bR2.style.left = "4%"; bR2.style.width = "38%";
+        bGo.style.left = "43%"; bGo.style.width = "23%";
+        bOp.style.left = "67%"; bOp.style.width = "28%";
+        bOp.style.background = "linear-gradient(135deg, #e11d48, #be123c)";
+        bA27.style.width = "54%";
+        bA27.style.background = "rgba(15,23,42,0.9)";
+        document.getElementById("tlSubR2").textContent = "Piloto (40 du) + Treino (18 du) · R2 fecha em 11/12/26";
+        document.getElementById("tlSubGo").textContent = "27 du preditivos (10 + 5 + 12 du)";
+        document.getElementById("tlSubOp").textContent = "33 du preditivos → Fim 11/03/27 (+32 du)";
+        document.getElementById("tlTitleA27").textContent = "Rede Preditiva de Campo: Marca → Kits Oficinas → Piloto (40 du) → Treinamento (18 du) → Go-Live";
+        document.getElementById("tlSubA27").textContent = "Incerteza PERT: σ = 5,01 dias úteis (variância σ² = 25,06) · 84,11% de probabilidade em +5 du";
+        document.getElementById("s4StageBadge").className = "pill pill-rose";
+        document.getElementById("s4StageBadge").textContent = "Término: 11/03/2027 (260 dias úteis)";
+        document.getElementById("s4Kpi1").textContent = "60 dias úteis";
+        document.getElementById("s4Kpi2").textContent = "11/12/2026";
+        document.getElementById("s4Kpi3").className = "med-num c-rose";
+        document.getElementById("s4Kpi3").textContent = "11/03/2027";
+        document.getElementById("s4Kpi3Sub").textContent = "260 du (+32 du após o contrato · R$ 172,8k multa)";
+      } else {
+        // Compression study: Piloto (-5 du) + Treino/Campanha/Op Assistida (-10 du)
+        bR2.style.left = "4%"; bR2.style.width = "33%";
+        bGo.style.left = "38%"; bGo.style.width = "19%";
+        bOp.style.left = "58%"; bOp.style.width = "21%";
+        bOp.style.background = "linear-gradient(135deg, #0d9488, #0f766e)";
+        bA27.style.width = "46%";
+        bA27.style.background = "linear-gradient(135deg, #0d9488, #0f766e)";
+        document.getElementById("tlSubR2").textContent = "Treinamento comprimido (18 → 14 du)";
+        document.getElementById("tlSubGo").textContent = "Campanha comprimida (12 → 8 du)";
+        document.getElementById("tlSubOp").textContent = "Op. Assistida (30 → 22 du) → Fim 25/02/27";
+        document.getElementById("tlTitleA27").textContent = "Compressão do Piloto (−5 du: 40 → 35 du · Custo R$ 7,5k vs. Multa Evitada R$ 27k = +R$ 19,5k)";
+        document.getElementById("tlSubA27").textContent = "Compressão do Bloco Final Preditivo (Treino + Campanha + Op. Assistida): recupera 10 dias úteis na data final";
+        document.getElementById("s4StageBadge").className = "pill pill-emerald";
+        document.getElementById("s4StageBadge").textContent = "Compressão Preditiva: Ganha 5 a 10 dias úteis";
+        document.getElementById("s4Kpi1").textContent = "48 dias úteis";
+        document.getElementById("s4Kpi2").textContent = "−12 du comprimidos";
+        document.getElementById("s4Kpi3").className = "med-num c-teal";
+        document.getElementById("s4Kpi3").textContent = "25/02/2027";
+        document.getElementById("s4Kpi3Sub").textContent = "Reduz atraso de 32 para 22 du (−R$ 54k de multa)";
+      }
+    }
+
+    // SLIDE 6 ANIMATION: EVM CURSOR
+    const evmSlides = {
+      "09": { x: 419, ent: "R$ 3.649.785", entSub: "+R$ 628.129 acima do ONT (Corte de Setembro)", idc: '0,828 <span style="font-size:24px; color:var(--muted);">/ 0,866</span>', idcSub: "CR R$ 2.488k vs. VA R$ 2.060k", idpt: "1,80", idptSub: "Exigia +80% de eficiência no saldo restante" },
+      "10": { x: 471, ent: "R$ 3.966.699", entSub: "+R$ 945.043 acima do ONT (Fim Sprint S14)", idc: '0,762 <span style="font-size:24px; color:var(--muted);">/ 0,817</span>', idcSub: "CR R$ 2.873k vs. VA R$ 2.189k", idpt: "5,61", idptSub: "Saldo orçamentário quase esgotado em 30/10" },
+      "11": { x: 523, ent: "R$ 4.035.101", entSub: "+R$ 1.013.445 acima do ONT (R$ 3,02M)", idc: '0,749 <span style="font-size:24px; color:var(--muted);">/ 0,798</span>', idcSub: "CR R$ 3.004k vs. VA R$ 2.249k", idpt: "43,47", idptSub: "Restam só R$ 17,8k de saldo p/ R$ 772k de escopo" }
+    };
+    function setEvmSlide(k) {
+      ["09", "10", "11"].forEach((id) => document.getElementById("s6Btn" + id).classList.toggle("active", id === k));
+      const d = evmSlides[k];
+      const cur = document.getElementById("evmCursor");
+      cur.setAttribute("x1", d.x);
+      cur.setAttribute("x2", d.x);
+      document.getElementById("s6Ent").textContent = d.ent;
+      document.getElementById("s6EntSub").textContent = d.entSub;
+      document.getElementById("s6Idc").innerHTML = d.idc;
+      document.getElementById("s6IdcSub").textContent = d.idcSub;
+      document.getElementById("s6Idpt").textContent = d.idpt;
+      document.getElementById("s6IdptSub").textContent = d.idptSub;
+    }
+
+    // SLIDE 8 ANIMATION: 3 GOVERNANCE LENSES
+    const lensTitles = {
+      1: "35 Pontos Entraram Sem Controle de Mudanças",
+      2: "Contrato Tempo & Material da VisionAI Estourou +160%",
+      3: "3 Impedimentos Abertos Seguram a Sprint S15"
+    };
+    function setGovLens(n) {
+      [1, 2, 3].forEach((i) => {
+        document.getElementById("s8Btn" + i).classList.toggle("active", i === n);
+        document.getElementById("s8Lens" + i).style.display = i === n ? "grid" : "none";
+      });
+      document.getElementById("s8MainTitle").textContent = lensTitles[n];
+    }
+
+    // SLIDE 10 ANIMATION: SCENARIO MORPHING
+    // Y mapping helper: R$ 0 = 115, +4200k = 30, -5200k = 210
+    const scMap = {
+      "C1": {
+        pts: "55,201 121,195 187,177 253,153 319,127 385,102 451,76 517,48",
+        color: "#94a3b8",
+        label: "C1 (+R$ 3.711k no Ano 7)",
+        badge: "Referência Base",
+        what: '<strong class="c-white">O que é feito em C1:</strong> Mantém o escopo, a equipe e o cronograma exatamente como estão hoje, sem nenhuma intervenção.',
+        vpl: "R$ 30.634",
+        vplCls: "big-num c-amber",
+        payback: "Payback descontado: 4,50 anos",
+        term: '11/03/27 <span style="font-size:22px; color:var(--rose);">· R$ 4,04M</span>',
+        multa: "Atraso: 32 du (Multa R$ 172.800)",
+        res: "-R$ 142.166",
+        resCls: "big-num c-rose",
+        trade: "Inaceitável: resultado líquido negativo após a multa"
+      },
+      "C2": {
+        pts: "55,205 121,198 187,181 253,157 319,131 385,106 451,79 517,52",
+        color: "#fb7185",
+        label: "C2 (+R$ 3.513k) vs. Base C1",
+        badge: "Menor Prazo (-10 du)",
+        what: '<strong class="c-rose">O que é feito em C2:</strong> Comprime treinamento, lançamento e operação assistida (+R$ 97,8k) e reforça o time com +2 Devs e +1 QA por 3 meses (+R$ 136,1k).',
+        vpl: "-R$ 169.618",
+        vplCls: "big-num c-rose",
+        payback: "Payback sobe para 4,64 anos (VPL Negativo)",
+        term: '25/02/27 <span style="font-size:22px; color:var(--rose);">· R$ 4,25M</span>',
+        multa: "Atraso cai p/ 22 du (Economiza R$ 54k de multa)",
+        res: "-R$ 288.418",
+        resCls: "big-num c-rose",
+        trade: "Custo extra (+R$ 214,7k) é 4× maior que a multa evitada"
+      },
+      "C3": {
+        pts: "55,199 121,193 187,176 253,152 319,127 385,103 451,76 517,49",
+        color: "#fbbf24",
+        label: "C3 (+R$ 3.642k) vs. Base C1",
+        badge: "Menor Custo Inicial",
+        what: '<strong class="c-amber">O que é feito em C3:</strong> Corta 7 histórias da evolução de IA da Release 3 (−28 pts) e remove a atividade de medição pós-lançamento.',
+        vpl: "R$ 37.506",
+        vplCls: "big-num c-amber",
+        payback: "Payback: 4,49 anos (Corta IA da R3 e medição final)",
+        term: '11/03/27 <span style="font-size:22px; color:var(--emerald);">· R$ 3,92M</span>',
+        multa: "Atraso: 32 du (Não ganha 1 único dia no caminho crítico)",
+        res: "-R$ 135.294",
+        resCls: "big-num c-rose",
+        trade: "Mutila a análise automática de danos e segue no prejuízo"
+      },
+      "C4": {
+        pts: "55,205 121,199 187,180 253,154 319,126 385,99 451,70 517,40",
+        color: "#2dd4bf",
+        label: "★ C4 (+R$ 4.166k) vs. Base C1 (+R$ 3.711k)",
+        badge: "★ Recomendado (6× VPL)",
+        what: '<strong class="c-teal">O que é feito em C4:</strong> Implanta operação, distribuição de kits e treinamento em uma 2ª praça (+R$ 67,1k) e inclui 4 novas histórias no app (+24 pts).',
+        vpl: "R$ 186.640",
+        vplCls: "big-num c-emerald",
+        payback: "Payback descontado: 4,40 anos (6× o VPL de C1)",
+        term: '30/03/27 <span style="font-size:22px; color:var(--amber);">· R$ 4,25M</span>',
+        multa: "Atraso: 44 du (Multa R$ 237,6k absorvida pela 2ª praça)",
+        res: "-R$ 50.960",
+        resCls: "big-num c-teal",
+        trade: "Melhora de +R$ 91,2 mil no resultado líquido frente a C1"
+      },
+      "C5": {
+        pts: "55,201 121,196 187,179 253,155 319,130 385,106 451,80 517,53",
+        color: "#fb7185",
+        label: "C5 (+R$ 3.440k) vs. Base C1",
+        badge: "Destrói Valor",
+        what: '<strong class="c-rose">O que é feito em C5:</strong> Substitui o desenvolvimento próprio de IA por uma solução pronta de mercado (licença anual cara + 20 dias de integração).',
+        vpl: "-R$ 135.335",
+        vplCls: "big-num c-rose",
+        payback: "Payback: 4,62 anos (Licença externa cara)",
+        term: '12/03/27 <span style="font-size:22px; color:var(--rose);">· R$ 4,05M</span>',
+        multa: "Atraso: 33 du (Integração de IA de mercado adiciona +1 du)",
+        res: "-R$ 313.535",
+        resCls: "big-num c-rose",
+        trade: "Pior resultado líquido entre todos os cenários isolados"
+      },
+      "C6": {
+        pts: "55,202 121,195 187,177 253,153 319,127 385,102 451,75 517,48",
+        color: "#38bdf8",
+        label: "C6 (+R$ 3.717k) vs. Base C1",
+        badge: "Mitigação em Ondas",
+        what: '<strong class="c-sky">O que é feito em C6:</strong> Antecipa a entrada em operação na praça piloto logo após a Release 2 (1ª onda), trazendo 20% da receita do Ano 1 antes.',
+        vpl: "R$ 32.023",
+        vplCls: "big-num c-sky",
+        payback: "Payback: 4,49 anos (Antecipa 20% do Ano 1)",
+        term: '11/03/27 <span style="font-size:22px; color:var(--sky);">· R$ 4,07M</span>',
+        multa: "Atraso: 32 du (1ª onda piloto custa +R$ 34,8k mas se paga no Ano 1)",
+        res: "-R$ 140.777",
+        resCls: "big-num c-amber",
+        trade: "Útil como complemento operacional, mas insuficiente sozinho"
+      },
+      "C2+C4": {
+        pts: "55,209 121,202 187,183 253,157 319,129 385,102 451,73 517,43",
+        color: "#a78bfa",
+        label: "Combinação C2+C4 (+R$ 3.976k) vs. Base C1",
+        badge: "Teste de Combinação",
+        what: '<strong style="color:#a78bfa;">O que é feito em C2+C4:</strong> Combina a expansão para a 2ª praça (C4) com a compressão de atividades e o reforço de +2 Devs e +1 QA (C2).',
+        vpl: "-R$ 6.076",
+        vplCls: "big-num c-amber",
+        payback: "Payback: 4,53 anos",
+        term: '10/03/27 <span style="font-size:22px; color:var(--rose);">· R$ 4,46M</span>',
+        multa: "Recupera 13 du de C4 (30/03 → 10/03), mas custa +R$ 214,7k",
+        res: "-R$ 173.476",
+        resCls: "big-num c-rose",
+        trade: "Prova que o custo de C2 come o VPL de C4 (C4 puro é superior!)"
+      }
+    };
+
+    function setScenarioSlide(k) {
+      ["C1", "C2", "C3", "C4", "C5", "C6", "C2+C4"].forEach((id) => {
+        document.getElementById("scBtn_" + id).classList.toggle("active", id === k);
+      });
+      const d = scMap[k];
+      const line = document.getElementById("scDynamicLine");
+      line.setAttribute("points", d.pts);
+      line.setAttribute("stroke", d.color);
+      document.getElementById("scChartLabel").textContent = d.label;
+      document.getElementById("scBadge").textContent = d.badge;
+      const whatBox = document.getElementById("scWhatBox");
+      whatBox.innerHTML = d.what;
+      whatBox.style.borderLeftColor = d.color;
+      const vplEl = document.getElementById("scVpl");
+      vplEl.className = d.vplCls;
+      vplEl.textContent = d.vpl;
+      document.getElementById("scPayback").textContent = d.payback;
+      document.getElementById("scTerm").innerHTML = d.term;
+      document.getElementById("scMulta").textContent = d.multa;
+      const resEl = document.getElementById("scRes");
+      resEl.className = d.resCls;
+      resEl.textContent = d.res;
+      document.getElementById("scTradeoff").textContent = d.trade;
+    }
+
+    // Trigger initial slide animations
+    renderSlide();
+  </script>
+</body>
+</html>

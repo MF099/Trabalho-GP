@@ -35,8 +35,11 @@
 | **11** | 23/11 | n4shville-jujuh | Nomes e navegação dos mockups | Galeria e fluxo passavam a impressão de uma jornada única |
 | **12** | 23/11 | n4shville-jujuh | Tela inicial e navegação da Sala de Guerra | Resumo disperso e data de status dentro do menu no celular |
 | **13** | 23/11 | n4shville-jujuh | Remoção do mapa 3D | Aba de mapa fora do escopo escolhido pelo grupo |
-| **14** | 23/11 | n4shville-jujuh | Redesenho da interface dentro do celular | Atalhos estáticos e controles de demonstração dentro do celular |
-| **15** | 23/11 | n4shville-jujuh | Fundo branco na tela do celular | Tela escura com pouca separação visual da moldura |
+| **14** | 23/11 | n4shville-jujuh (Julia Rodrigues) | Redesenho da interface dentro do celular | Atalhos estáticos e controles de demonstração dentro do celular |
+| **15** | 23/11 | n4shville-jujuh (Julia Rodrigues) | Fundo branco na tela do celular | Tela escura com pouca separação visual da moldura |
+| **16** | 23/11 | Lucas Sampaio (`lucassampaioandrade994-lab`) | EAP interativa ligada ao Gantt (`EapGanttView.tsx`) | Pacotes da EAP não rolavam até a barra correspondente no Gantt e faltavam marcos das releases |
+| **17** | 23/11 | Lucas Sampaio (`lucassampaioandrade994-lab`) | Ajuste híbrido dos documentos D01–D17 (`gerar_documentos.py`) | Documentos tratavam a frente preditiva isolada sem explicitar os marcos A40–A42 |
+| **18** | 29/11 | Matheus França | Simulador de Cenários com aplicação global ao projeto (`ScenarioSimulatorView.tsx`, `calculations.ts`) | Clicar em "Aplicar esta Decisão ao Projeto" alterava o backlog mas não propagava ENT, velocidade e novas atividades N01–N05 para o restante do sistema |
 
 ---
 
@@ -317,3 +320,66 @@ O redesenho ainda usava uma superfície escura dentro do celular, o que reduzia 
 **Como corrigimos e conferimos**
 
 Aplicamos branco no interior, títulos em azul-marinho e superfícies suaves nos cartões e na navegação. Conferimos o fundo branco e o título azul-marinho no navegador local. O build passou.
+
+---
+
+### Entrada 16 — EAP interativa integrada ao Gráfico de Gantt (`EapGanttView.tsx`)
+
+- **Data:** 23/11/2026
+- **Integrante (GitHub):** Lucas Sampaio (`lucassampaioandrade994-lab`)
+- **Artefatos:** `sistema/src/components/EapGanttView.tsx`, `sistema/src/components/NetworkCpmView.tsx`
+- **Commit:** [`4d93241`](https://github.com/MF099/Trabalho-GP/commit/4d93241)
+
+**O que pedi (prompt real)**
+
+> Na aba de Prazo, coloca as atividades dentro dos pacotes da EAP com uma busca que filtre a EAP e o Gantt ao mesmo tempo, e faz o caminho crítico caber na caixa explicando a ligação com a trilha ágil.
+
+**O que a IA errou / precisou de revisão**
+
+Na primeira versão, clicar em uma atividade da EAP não rolava o Gantt até a barra correspondente e os marcos das 3 releases ágeis (`A40`, `A41`, `A42`) não apareciam destacados na entrega `1.7` do Gantt.
+
+**Como corrigimos e conferimos**
+
+Implementamos `selecionarAtividade` com rolagem suave (`scrollTo`) até `data-ativ` no Gantt, adicionamos filtro unificado por código/nome e incluímos as 3 releases como marcos na entrega `1.7`. Conferimos que o caminho crítico bate com os 260 dias úteis (`11/03/2027`).
+
+---
+
+### Entrada 17 — Revisão Híbrida dos Documentos D01–D17 e D17 Mockups
+
+- **Data:** 23/11/2026
+- **Integrante (GitHub):** Lucas Sampaio (`lucassampaioandrade994-lab`)
+- **Artefatos:** `scripts/gerar_documentos.py`, `docs/D01` a `docs/D17`
+- **Commit:** [`16937c8`](https://github.com/MF099/Trabalho-GP/commit/16937c8) e [`cf5384c`](https://github.com/MF099/Trabalho-GP/commit/cf5384c)
+
+**O que pedi (prompt real)**
+
+> Atualiza o gerador dos 17 documentos para refletir o retorno do professor sobre o projeto híbrido: a frente preditiva e a frente ágil conectadas pelos marcos das releases, e o D17 focado nos mockups do produto digital.
+
+**O que a IA errou / precisou de revisão**
+
+O texto anterior de `D04` e `D17` ainda continha referências ao modelo 3D (que é exclusivo dos projetos de expansão de linha) em vez de focar 100% nas 14 telas do aplicativo mobile e na interface das releases com a rede PERT/CPM.
+
+**Como corrigimos e conferimos**
+
+Removemos o mapa 3D de `D17`, renomeamos para `D17_Mockups_do_Produto.pdf` e regeneramos os 17 PDFs verificando os números de controle em `13/11/2026`.
+
+---
+
+### Entrada 18 — Simulador de Cenários Funcional com Propagação Global ao Projeto
+
+- **Data:** 29/11/2026
+- **Integrante (GitHub):** Matheus França (`MF099`)
+- **Artefatos:** `sistema/src/components/ScenarioSimulatorView.tsx`, `sistema/src/engine/calculations.ts`, `sistema/src/App.tsx`, `sistema/src/components/EvmView.tsx`
+- **Commit:** [`fbcf411`](https://github.com/MF099/Trabalho-GP/commit/fbcf411) e [`5090da5`](https://github.com/MF099/Trabalho-GP/commit/5090da5)
+
+**O que pedi (prompt real)**
+
+> Altera essa aba de cenarios. Ela não está nada funcional. Le sobre o projeto de novo, sobre o app de novo, pense como um gestor!! Por que voce faria uma aba de um app chamada cenarios onde voce só consegue visualizar? [...] Não mudou absolutamente nada no projeto
+
+**O que a IA errou**
+
+Na primeira tentativa (`fbcf411`), o botão *"Aplicar esta Decisão ao Projeto"* apenas inseria/removia linhas em `14_backlog_itens`, mas `App.tsx` e `EvmView.tsx` continuavam chamando `computeAgileMetrics`, `computeNetwork` e `computeEVM` sem passar o reforço de equipe (`rampRecs`), sem as modificações de atividades da Tabela 44 (`actMods`) e sem atualizar o `evm.entTotal` com o delta de custo do cenário. Por isso, o topo da tela e os KPIs continuavam mostrando `11/03/2027` e `R$ 4.035.101`.
+
+**Como corrigimos e conferimos**
+
+Criamos `computeActiveProjectWithLevers` em `calculations.ts`, mapeamos as novas atividades `N01`–`N05` para pacotes reais da EAP (`1.5.2`, `1.3.2`, `1.5.3`, `1.2.3`, `1.6.2`) e conectamos `appliedLevers` em `App.tsx` e `EvmView.tsx`. Testamos que aplicar `C2` muda instantaneamente o projeto inteiro para `25/02/2027` e `R$ 4.249.829`, `C3` para `R$ 3.923.805` e `C4` para `30/03/2027` e `R$ 4.245.354`, com botão rápido `Restaurar C1` na barra superior.
