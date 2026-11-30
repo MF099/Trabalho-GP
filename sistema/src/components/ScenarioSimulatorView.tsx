@@ -22,7 +22,6 @@ import {
   Users,
 } from "lucide-react";
 import {
-  applyLeversToDatabase,
   fmtBRL0,
   fmtDateBR,
   fmtNum,
@@ -48,7 +47,7 @@ interface Props {
   scenarios: ScenarioSimulation[];
   operador?: string;
   appliedScenarioLabel?: string | null;
-  onApplyScenarioToProject?: (nextDb: ProjectDatabase, label: string, log: AuditEntry) => void;
+  onApplyScenarioToProject?: (levers: CustomScenarioLevers, log: AuditEntry) => void;
   onRestoreC1?: () => void;
 }
 
@@ -142,18 +141,20 @@ export const ScenarioSimulatorView: React.FC<Props> = ({
 
   const handleApplyToProject = () => {
     if (!onApplyScenarioToProject) return;
-    const nextDb = applyLeversToDatabase(db, levers, statusDate);
     const label = levers.label || "Simulação Personalizada";
+    const normalizedLevers: CustomScenarioLevers = { ...levers, label };
     const log: AuditEntry = {
       id: `${Date.now()}`,
       timestamp: new Date().toISOString(),
       registradoPor: operador,
       tipo: "DECISAO_CENARIO",
       resumo: `Cenário ${label} aplicado ao projeto (Término ${fmtDateBR(simResult.terminoPrevistoDate)}, ENT ${fmtBRL0(simResult.entCenario)})`,
-      dados: { label, levers },
+      dados: { label, levers: normalizedLevers },
     };
-    onApplyScenarioToProject(nextDb, label, log);
-    setApplyMsg(`Decisão "${label}" aplicada ao projeto! O Cronograma, Backlog e Indicadores agora refletem este cenário.`);
+    onApplyScenarioToProject(normalizedLevers, log);
+    setApplyMsg(
+      `Decisão "${label}" aplicada ao projeto! Término previsto agora é ${fmtDateBR(simResult.terminoPrevistoDate)} e Custo previsto (ENT) agora é ${fmtBRL0(simResult.entCenario)} em todas as abas.`
+    );
   };
 
   const deltaDu = simResult.atrasoContratualDu - (c1?.atrasoContratualDu ?? 0);

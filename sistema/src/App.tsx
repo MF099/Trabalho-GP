@@ -18,12 +18,14 @@ import {
 import seedJson from "./data/seedData.json";
 import {
   buildCalendarHelpers,
+  computeActiveProjectWithLevers,
   computeAgileMetrics,
   computeEVM,
   computeNetwork,
   fmtBRL0,
   fmtDateBR,
   simulateScenarios,
+  type CustomScenarioLevers,
 } from "./engine/calculations";
 import { computeGovernanceAndProcurement } from "./engine/extraCalculations";
 import { applyQuinzenaBoletins } from "./engine/quinzenaData";
@@ -86,7 +88,7 @@ export function App() {
   const [loginOpen, setLoginOpen] = useState<boolean>(false);
   const [loginDraft, setLoginDraft] = useState<string>("");
   const [activeTab, setActiveTab] = useState<string>("dashboard");
-  const [appliedScenarioLabel, setAppliedScenarioLabel] = useState<string | null>(null);
+  const [appliedLevers, setAppliedLevers] = useState<CustomScenarioLevers | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>(() => {
     try {
@@ -144,9 +146,9 @@ export function App() {
   }, [hadSavedState]);
 
   const calH = useMemo(() => buildCalendarHelpers(db["11_calendario"]), [db]);
-  const agile = useMemo(() => computeAgileMetrics(db, statusDate, calH), [db, statusDate, calH]);
-  const network = useMemo(() => computeNetwork(db, statusDate, calH, agile), [db, statusDate, calH, agile]);
-  const evm = useMemo(() => computeEVM(db, statusDate, calH, network), [db, statusDate, calH, network]);
+  const baseAgile = useMemo(() => computeAgileMetrics(db, statusDate, calH), [db, statusDate, calH]);
+  const baseNetwork = useMemo(() => computeNetwork(db, statusDate, calH, baseAgile), [db, statusDate, calH, baseAgile]);
+  const baseEvm = useMemo(() => computeEVM(db, statusDate, calH, baseNetwork), [db, statusDate, calH, baseNetwork]);
   const governance = useMemo(() => computeGovernanceAndProcurement(db, statusDate), [db, statusDate]);
 
   const scenarios = useMemo(() => {
@@ -154,8 +156,17 @@ export function App() {
       ["C1"], ["C2"], ["C3"], ["C4"], ["C5"], ["C6"],
       ["C2", "C4"], ["C2", "C6"], ["C2", "C3"], ["C2", "C5"], ["C2", "C3", "C6"], ["C2", "C5", "C6"],
     ];
-    return combos.map((ids) => simulateScenarios(db, statusDate, calH, agile, evm, network, ids));
-  }, [db, statusDate, calH, agile, evm, network]);
+    return combos.map((ids) => simulateScenarios(db, statusDate, calH, baseAgile, baseEvm, baseNetwork, ids));
+  }, [db, statusDate, calH, baseAgile, baseEvm, baseNetwork]);
+
+  const activeProject = useMemo(
+    () =>
+      appliedLevers
+        ? computeActiveProjectWithLevers(db, statusDate, calH, baseAgile, baseEvm, baseNetwork, appliedLevers)
+        : { viewDb: db, agile: baseAgile, network: baseNetwork, evm: baseEvm, sim: null },
+    [db, statusDate, calH, baseAgile, baseEvm, baseNetwork, appliedLevers]
+  );
+  const { viewDb, agile, network, evm } = activeProject;
 
   const handleUpdateDb = (nextDb: ProjectDatabase, log?: AuditEntry) => {
     setDb(nextDb);
@@ -182,20 +193,17 @@ export function App() {
     setDb(fresh);
     setStatusDate("2026-10-30");
     setAuditLogs([]);
-    setAppliedScenarioLabel(null);
+    setAppliedLevers(null);
   };
 
-  const handleApplyScenarioToProject = (nextDb: ProjectDatabase, label: string, log: AuditEntry) => {
-    setDb(nextDb);
-    setAppliedScenarioLabel(label);
+  const handleApplyScenarioToProject = (levers: CustomScenarioLevers, log: AuditEntry) => {
+    setAppliedLevers(levers);
     setAuditLogs((prev) => [log, ...prev].slice(0, 100));
     void logEntryToSupabase(log);
   };
 
   const handleRestoreC1 = () => {
-    setDb(buildBase1311());
-    setStatusDate("2026-11-13");
-    setAppliedScenarioLabel(null);
+    setAppliedLevers(null);
   };
 
   const handleDeleteEntry = (entryId: string) => {
@@ -400,14 +408,26 @@ export function App() {
           </div>
 
           <div className="flex shrink-0 items-center gap-3 text-xs">
-            {activeTab !== "dashboard" && (
-              <div className="hidden rounded-lg border border-[#1e2b3a] bg-[#101822] px-3 py-1.5 text-slate-400 xl:block">
-                  Término previsto:{" "}
-                  <strong className="font-mono text-amber-300">{fmtDateBR(network.forecastEndDate)}</strong>
-                  <span className="mx-2 text-slate-700">|</span>
-                  Custo previsto: <strong className="font-mono text-slate-100">{fmtBRL0(evm.entTotal)}</strong>
+            {appliedLevers && (
+              <div className="flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-950/30 px-2.5 py-1.5 text-emerald-200">
+                <span>
+                  Cenário ativo: <strong className="font-mono text-white">{appliedLevers.label}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleRestoreC1}
+                  className="rounded border border-emerald-500/40 bg-emerald-900/40 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-emerald-800/60"
+                >
+                  Restaurar C1
+                </button>
               </div>
             )}
+            <div className="hidden rounded-lg border border-[#1e2b3a] bg-[#101822] px-3 py-1.5 text-slate-400 xl:block">
+              Término previsto:{" "}
+              <strong className="font-mono text-amber-300">{fmtDateBR(network.forecastEndDate)}</strong>
+              <span className="mx-2 text-slate-700">|</span>
+              Custo previsto: <strong className="font-mono text-slate-100">{fmtBRL0(evm.entTotal)}</strong>
+            </div>
             <label className="flex flex-col gap-0.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 sm:px-3">
               <span className="text-[11px] font-medium text-slate-400">Data de status</span>
               <select
@@ -427,7 +447,7 @@ export function App() {
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-24 lg:px-8">
         {activeTab === "dashboard" && (
           <DashboardExecutive
-            db={db}
+            db={viewDb}
             statusDate={statusDate}
             network={network}
             evm={evm}
@@ -461,18 +481,18 @@ export function App() {
           />
         )}
         {activeTab === "network" && (
-          <NetworkCpmView db={db} network={network}>
-            <EapGanttView db={db} network={network} statusDate={statusDate} />
+          <NetworkCpmView db={viewDb} network={network}>
+            <EapGanttView db={viewDb} network={network} statusDate={statusDate} />
           </NetworkCpmView>
         )}
-        {activeTab === "evm" && <EvmView db={db} statusDate={statusDate} network={network} agile={agile} />}
+        {activeTab === "evm" && <EvmView db={viewDb} statusDate={statusDate} network={network} agile={agile} evm={evm} />}
         {activeTab === "agile" && (
-          <AgileBoardView db={db} statusDate={statusDate} agile={agile} onMoveCard={handleMoveCard} />
+          <AgileBoardView db={viewDb} statusDate={statusDate} agile={agile} onMoveCard={handleMoveCard} />
         )}
-        {activeTab === "governance" && <GovernanceProcurementView db={db} statusDate={statusDate} />}
+        {activeTab === "governance" && <GovernanceProcurementView db={viewDb} statusDate={statusDate} />}
         {activeTab === "people" && (
           <PeopleProductivityView
-            db={db}
+            db={viewDb}
             statusDate={statusDate}
             forecastEndDate={network.forecastEndDate}
             calH={calH}
@@ -483,17 +503,17 @@ export function App() {
             db={db}
             statusDate={statusDate}
             calH={calH}
-            agile={agile}
-            evm={evm}
-            network={network}
+            agile={baseAgile}
+            evm={baseEvm}
+            network={baseNetwork}
             scenarios={scenarios}
             operador={operador}
-            appliedScenarioLabel={appliedScenarioLabel}
+            appliedScenarioLabel={appliedLevers?.label ?? null}
             onApplyScenarioToProject={handleApplyScenarioToProject}
             onRestoreC1={handleRestoreC1}
           />
         )}
-        {activeTab === "mockups" && <ProductMockupsView db={db} statusDate={statusDate} />}
+        {activeTab === "mockups" && <ProductMockupsView db={viewDb} statusDate={statusDate} />}
         </main>
       </div>
 

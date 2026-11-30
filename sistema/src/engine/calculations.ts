@@ -508,8 +508,16 @@ export function computeNetwork(
       alteredDur.set(aid, num(mod.duracao_du));
     } else if (mod.acao === "INCLUIR") {
       const dur = num(mod.duracao_du);
+      const eapByAct: Record<string, string> = {
+        N01: "1.5.2",
+        N02: "1.3.2",
+        N03: "1.5.3",
+        N04: "1.2.3",
+        N05: "1.6.2",
+      };
+      orcMap.set(aid, num(mod.custo_adicional_rs));
       fNodes.set(aid, {
-        id: aid, nome: mod.nome_atividade, eap: "CENARIO", disc: mod.disciplina,
+        id: aid, nome: mod.nome_atividade, eap: eapByAct[aid] ?? "1.5.1", disc: mod.disciplina,
         tipo: "ESTIMADA", o: dur, m: dur, p: dur, durLb: dur, sigma: 0,
       });
       if (mod.predecessoras) {
@@ -772,7 +780,7 @@ export function computeEVM(
     let vpPred = 0;
     let vaPred = 0;
     for (const a of network.activities) {
-      if (a.tipo === "MARCO_AGIL" || a.codigoEap === "CENARIO") continue;
+      if (a.tipo === "MARCO_AGIL" || a.codigoEap === "CENARIO" || a.id.startsWith("N")) continue;
       ontPred += a.orcamento;
       if (du >= a.ef) vpPred += a.orcamento;
       else if (du >= a.es) vpPred += a.orcamento * ((du - a.es + 1) / Math.max(1, a.durLb));
@@ -1278,13 +1286,10 @@ export function applyLeversToDatabase(baseDb: ProjectDatabase, levers: CustomSce
   const actMods = baseDb["44_cenario_atividades"].filter((a) => actKeySet.has(`${a.id_cenario}:${a.id_atividade}`));
   const backMods = baseDb["45_cenario_backlog"].filter((b) => backKeySet.has(`${b.id_cenario}:${b.id_item}`));
 
-  // Apply backlog exclusions (mark WONT) and inclusions
+  // Remove excluded backlog items so Kanban, Epics and Mockups immediately reflect the cut
   const exclIds = new Set(backMods.filter((b) => b.acao === "EXCLUIR").map((b) => b.id_item));
-  for (const item of next["14_backlog_itens"]) {
-    if (exclIds.has(item.id_item)) {
-      item.prioridade_moscow = "WONT";
-    }
-  }
+  next["14_backlog_itens"] = next["14_backlog_itens"].filter((b) => !exclIds.has(b.id_item));
+
   const existingIds = new Set(next["14_backlog_itens"].map((b) => b.id_item));
   for (const inc of backMods.filter((b) => b.acao === "INCLUIR")) {
     if (!existingIds.has(inc.id_item)) {
@@ -1305,7 +1310,7 @@ export function applyLeversToDatabase(baseDb: ProjectDatabase, levers: CustomSce
         id_solicitante: "PI01",
         data_criacao: statusDate,
         status: "A_FAZER",
-        id_sprint_atual: "",
+        id_sprint_atual: "S15",
         id_responsavel: "",
         revisao_por_par: "",
         data_inicio: "",
@@ -1314,24 +1319,9 @@ export function applyLeversToDatabase(baseDb: ProjectDatabase, levers: CustomSce
     }
   }
 
-  // Apply activity duration changes / exclusions / inclusions
+  // Include new activities in 07_atividades and 08_dependencias for EAP/Gantt display
   for (const mod of actMods) {
-    if (mod.acao === "ALTERAR_DURACAO") {
-      const act = next["07_atividades"].find((a) => a.id_atividade === mod.id_atividade);
-      if (act) {
-        const d = mod.duracao_du;
-        act.duracao_otimista_du = d;
-        act.duracao_mais_provavel_du = d;
-        act.duracao_pessimista_du = d;
-      }
-    } else if (mod.acao === "EXCLUIR") {
-      const act = next["07_atividades"].find((a) => a.id_atividade === mod.id_atividade);
-      if (act) {
-        act.duracao_otimista_du = "0";
-        act.duracao_mais_provavel_du = "0";
-        act.duracao_pessimista_du = "0";
-      }
-    } else if (mod.acao === "INCLUIR") {
+    if (mod.acao === "INCLUIR") {
       if (!next["07_atividades"].some((a) => a.id_atividade === mod.id_atividade)) {
         next["07_atividades"].push({
           id_atividade: mod.id_atividade,
@@ -1372,6 +1362,45 @@ export function applyLeversToDatabase(baseDb: ProjectDatabase, levers: CustomSce
   }
 
   return next;
+}
+
+export function computeActiveProjectWithLevers(
+  baseDb: ProjectDatabase,
+  statusDate: string,
+  calH: CalendarHelpers,
+  baseAgile: AgileMetrics,
+  baseEvm: EVMSummary,
+  baseNet: NetworkResult,
+  levers: CustomScenarioLevers
+): {
+  viewDb: ProjectDatabase;
+  agile: AgileMetrics;
+  network: NetworkResult;
+  evm: EVMSummary;
+  sim: ReturnType<typeof simulateCustomLevers>;
+} {
+  const sim = simulateCustomLevers(baseDb, statusDate, calH, baseAgile, baseEvm, baseNet, levers);
+  const viewDb = applyLeversToDatabase(baseDb, levers, statusDate);
+
+  const actKeySet = new Set(levers.actModKeys);
+  const actMods = baseDb["44_cenario_atividades"].filter((a) => actKeySet.has(`${a.id_cenario}:${a.id_atividade}`));
+
+  const rampRecs: { gain: number; rampSprints: number }[] = [];
+  if (levers.extraDevs > 0) rampRecs.push({ gain: levers.extraDevs * 3.2, rampSprints: 1 });
+  if (levers.extraQas > 0) rampRecs.push({ gain: levers.extraQas * 1.3, rampSprints: 1 });
+
+  const rawAgile = computeAgileMetrics(baseDb, statusDate, calH, viewDb["14_backlog_itens"], rampRecs);
+  const agile: AgileMetrics = {
+    ...rawAgile,
+    velocidadeMedia: sim.velFinal,
+  };
+  const network = computeNetwork(baseDb, statusDate, calH, rawAgile, { actMods });
+  const evm: EVMSummary = {
+    ...baseEvm,
+    entTotal: sim.entCenario,
+  };
+
+  return { viewDb, agile, network, evm, sim };
 }
 
 // ============================================================================

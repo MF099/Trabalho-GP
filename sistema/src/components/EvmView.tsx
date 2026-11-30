@@ -18,6 +18,7 @@ import {
   fmtBRL0,
   fmtNum,
   type AgileMetrics,
+  type EVMSummary,
   type NetworkResult,
 } from "../engine/calculations";
 import type { ProjectDatabase } from "../types/project";
@@ -27,6 +28,7 @@ interface Props {
   statusDate: string;
   network: NetworkResult;
   agile: AgileMetrics;
+  evm?: EVMSummary;
 }
 
 const CAT_LABELS: Record<string, string> = {
@@ -39,10 +41,11 @@ const CAT_LABELS: Record<string, string> = {
   OUTROS: "Outros / Ocorrências",
 };
 
-export const EvmView: React.FC<Props> = ({ db, statusDate, network }) => {
+export const EvmView: React.FC<Props> = ({ db, statusDate, network, evm: propEvm }) => {
   const cutDate = statusDate;
   const calH = useMemo(() => buildCalendarHelpers(db["11_calendario"]), [db]);
-  const evm = useMemo(() => computeEVM(db, cutDate, calH, network), [db, cutDate, calH, network]);
+  const computedEvm = useMemo(() => computeEVM(db, cutDate, calH, network), [db, cutDate, calH, network]);
+  const evm = propEvm ?? computedEvm;
 
   // Gráfico 1: Orçado (ONT) × Entregue (VA) × Gasto Real (CR) por Entrega/Frente (R$ mil)
   const entregasChart = useMemo(() => {
