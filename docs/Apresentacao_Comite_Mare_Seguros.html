@@ -304,6 +304,53 @@
       line-height: 1.4;
     }
 
+    /* ON-SLIDE PRESENTATION TOPICS (SLIDES 4-12) */
+    .slide-topics {
+      flex-shrink: 0;
+      background: rgba(14, 22, 36, 0.82);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      border-left: 4px solid var(--teal);
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .slide-topics-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    .slide-topics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .slide-topic-item {
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: #cbd5e1;
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .slide-topic-item::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--teal);
+      font-weight: 900;
+    }
+
+    .slide-topic-item strong {
+      color: #f8fafc;
+    }
+
     .slide {
       display: none;
       width: 100%;
@@ -311,7 +358,7 @@
       height: 100%;
       flex-direction: column;
       justify-content: space-between;
-      gap: 22px;
+      gap: 14px;
     }
 
     .slide.active {
@@ -869,6 +916,15 @@
           </div>
         </div>
       </div>
+
+      <div class="slide-topics">
+        <div class="slide-topics-title">Pontos-Chave · Prazo e Caminho Crítico</div>
+        <div class="slide-topics-grid">
+          <div class="slide-topic-item"><strong>Trava entre trilhas:</strong> a entrega final preditiva (60 du) só inicia após o fechamento da Release 2 ágil.</div>
+          <div class="slide-topic-item"><strong>Impacto do atraso:</strong> com a Release 2 em 11/12/26 (+30 du), o término vai para 11/03/27 (+32 du vs. contrato).</div>
+          <div class="slide-topic-item"><strong>Limite da compressão:</strong> mesmo comprimindo atividades preditivas, o atraso não zera sem destravar o ágil.</div>
+        </div>
+      </div>
     </section>
 
     <!-- ================================================================= -->
@@ -958,6 +1014,15 @@
             <div class="big-num c-rose" style="font-size:44px; margin:4px 0;">26,2%</div>
             <div class="short-caption">1 em cada 4 entregas volta para correção</div>
           </div>
+        </div>
+      </div>
+
+      <div class="slide-topics">
+        <div class="slide-topics-title">Pontos-Chave · Fluxo Ágil e Lei de Little</div>
+        <div class="slide-topics-grid">
+          <div class="slide-topic-item"><strong>Queda na Sprint S15:</strong> entregou apenas 9 de 34 pts, reduzindo a média móvel (5 sprints) para 16,0 pts/sprint.</div>
+          <div class="slide-topic-item"><strong>Excesso de WIP:</strong> manter 5,6 itens simultâneos alonga o tempo médio por tarefa para 7,8 dias.</div>
+          <div class="slide-topic-item"><strong>Retrabalho alto:</strong> 26,2% das entregas voltam para correção; limitar WIP ≤ 3 é essencial para salvar a R2.</div>
         </div>
       </div>
     </section>
@@ -1055,6 +1120,15 @@
           </div>
         </div>
       </div>
+
+      <div class="slide-topics">
+        <div class="slide-topics-title">Pontos-Chave · Curva S e Orçamento (EVM)</div>
+        <div class="slide-topics-grid">
+          <div class="slide-topic-item"><strong>Descompasso financeiro:</strong> já gastamos R$ 3,004M (99,4% do ONT) para entregar apenas R$ 2,249M (IDC 0,749).</div>
+          <div class="slide-topic-item"><strong>Projeção sem ajuste:</strong> o custo final estimado sobe para R$ 4,04M — estouro de +R$ 1,01M acima do orçamento.</div>
+          <div class="slide-topic-item"><strong>Saldo crítico (IDPT 43,47):</strong> restam só R$ 17,8k de saldo original para R$ 772k de escopo pendente.</div>
+        </div>
+      </div>
     </section>
 
     <!-- ================================================================= -->
@@ -1125,6 +1199,15 @@
             </div>
             <div class="anim-bar-track"><div class="anim-bar-fill" data-w="21%" style="background:var(--sky);"></div></div>
           </div>
+        </div>
+      </div>
+
+      <div class="slide-topics">
+        <div class="slide-topics-title">Pontos-Chave · Origem do Desvio Acumulado (-R$ 754,4 mil)</div>
+        <div class="slide-topics-grid">
+          <div class="slide-topic-item"><strong>Frente Ágil (40%):</strong> responde por -R$ 304,9k do desvio por retrabalho, baixa vazão e escopo fora do plano.</div>
+          <div class="slide-topic-item"><strong>Entrega 1.2 IA &amp; SUSEP (39%):</strong> estourou -R$ 292,9k (IDC 0,53) por custo elevado de IA e adequação regulatória.</div>
+          <div class="slide-topic-item"><strong>Campo &amp; Horas Extras (21%):</strong> -R$ 156,7k vindos de hardware, +41% de horas extras e produtividade IP 0,64.</div>
         </div>
       </div>
     </section>
@@ -1219,6 +1302,15 @@
           <div class="short-caption">Tela de dano em vidro aguardando integração de outro time</div>
         </div>
       </div>
+
+      <div class="slide-topics">
+        <div class="slide-topics-title">Pontos-Chave · Governança, Escopo e Contratos</div>
+        <div class="slide-topics-grid">
+          <div class="slide-topic-item"><strong>Escopo informal:</strong> 9 pedidos diretos (35 pts) entraram sem controle de mudanças, drenando 2,2 sprints (R$ 130,2k).</div>
+          <div class="slide-topic-item"><strong>Contrato VisionAI:</strong> modelo Tempo &amp; Material saltou de R$ 115k para R$ 298,9k (+160% / +R$ 183,9k).</div>
+          <div class="slide-topic-item"><strong>Ação imediata:</strong> travar novos pedidos sem aprovação formal e converter VisionAI para teto fixo.</div>
+        </div>
+      </div>
     </section>
 
     <!-- ================================================================= -->
@@ -1268,6 +1360,15 @@
             <div class="short-caption">Totalmente coberto pela reserva de R$ 73 mil</div>
           </div>
           <div class="anim-bar-track"><div class="anim-bar-fill" data-w="32.6%" style="background:var(--emerald);"></div></div>
+        </div>
+      </div>
+
+      <div class="slide-topics">
+        <div class="slide-topics-title">Pontos-Chave · Reserva de Riscos</div>
+        <div class="slide-topics-grid">
+          <div class="slide-topic-item"><strong>Evolução da exposição:</strong> o VME caiu de R$ 116,3k na linha de base para R$ 37,9k em riscos ainda abertos.</div>
+          <div class="slide-topic-item"><strong>Cobertura com folga:</strong> a reserva aprovada de R$ 73,0k cobre os riscos abertos usando apenas 52% do colchão.</div>
+          <div class="slide-topic-item"><strong>Saldo livre:</strong> sobram +R$ 35.130 na reserva, dispensando aporte extra específico para riscos.</div>
         </div>
       </div>
     </section>
@@ -1356,6 +1457,15 @@
           </div>
         </div>
       </div>
+
+      <div class="slide-topics">
+        <div class="slide-topics-title">Pontos-Chave · Simulação Financeira (C1–C6)</div>
+        <div class="slide-topics-grid">
+          <div class="slide-topic-item"><strong>Melhor retorno (C4):</strong> expandir para a 2ª cidade eleva o VPL a 12% para R$ 186.640 (6× o cenário base C1).</div>
+          <div class="slide-topic-item"><strong>Payback e caixa:</strong> investimento extra de +R$ 67,1k + 24 pts reduz o payback para 4,40 anos e gera +R$ 4,17M no Ano 7.</div>
+          <div class="slide-topic-item"><strong>Por que não C2+C4:</strong> o custo adicional de reforço de equipe (C2) consome o ganho de VPL de C4.</div>
+        </div>
+      </div>
     </section>
 
     <!-- ================================================================= -->
@@ -1407,6 +1517,15 @@
           <div class="short-caption">Aprovar 2ª cidade → VPL sobe para R$ 186,6 mil</div>
         </div>
       </div>
+
+      <div class="slide-topics">
+        <div class="slide-topics-title">Pontos-Chave · Plano de Ação com Donos</div>
+        <div class="slide-topics-grid">
+          <div class="slide-topic-item"><strong>Responsabilidade clara:</strong> cada um dos 6 desvios críticos tem métrica objetiva e dono nominal definido.</div>
+          <div class="slide-topic-item"><strong>Estancar sangramento:</strong> teto fixo na VisionAI (Gerente), bloqueio de pedidos diretos (PO) e corte de HE (Operações).</div>
+          <div class="slide-topic-item"><strong>Destravar entrega:</strong> limitar WIP ≤ 3 (Scrum Master) e atuar nos gargalos de IA/infra (IP 0,64).</div>
+        </div>
+      </div>
     </section>
 
     <!-- ================================================================= -->
@@ -1455,6 +1574,15 @@
           </div>
         </div>
       </div>
+
+      <div class="slide-topics">
+        <div class="slide-topics-title">Pontos-Chave · Deliberação Solicitada ao Comitê</div>
+        <div class="slide-topics-grid">
+          <div class="slide-topic-item"><strong>1. Estratégia:</strong> aprovar cenário C4 (2ª cidade) para multiplicar o VPL por 6× (R$ 186,6k) e melhorar o resultado em +R$ 91,2k.</div>
+          <div class="slide-topic-item"><strong>2. Custo &amp; Escopo:</strong> encerrar medição aberta na VisionAI hoje e bloquear qualquer história sem aprovação formal.</div>
+          <div class="slide-topic-item"><strong>3. Operação em 48h:</strong> limitar WIP ≤ 3 e resolver os 3 bloqueios abertos para garantir a Release 2 em 11/12/2026.</div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -1477,7 +1605,8 @@
 
   <script>
     const slides = Array.from(document.querySelectorAll(".slide"));
-    let currentSlide = 0;
+    const urlSlide = parseInt(new URLSearchParams(window.location.search).get("slide") || "1", 10);
+    let currentSlide = Number.isFinite(urlSlide) ? Math.max(0, Math.min(slides.length - 1, urlSlide - 1)) : 0;
 
     function triggerSlideAnimations(slideEl) {
       // Animate horizontal progress bars
